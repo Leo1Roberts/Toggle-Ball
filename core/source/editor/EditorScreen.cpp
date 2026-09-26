@@ -569,10 +569,16 @@ void EditorScreen::render() {
 	Shaders::object->setVec3("uUpDirection", viewUpDirection);
 	Shaders::object->setVec3("uSunDirection", viewSunDirection);
 
+#if defined(PLATFORM_DESKTOP)
+	glEnable(GL_FRAMEBUFFER_SRGB);
+#endif
 	drawObject(Meshes::plane.get(), Textures::white.get(),
 			   {-1.f, 0, scene.level->arenaHeight / 2.f},
 			   backgroundRotation,
 			   {scene.level->arenaHeight, scene.level->arenaWidth, 1.f});
+#if defined(PLATFORM_DESKTOP)
+	glDisable(GL_FRAMEBUFFER_SRGB);
+#endif
 
 	Shaders::outline->use();
 	glEnable(GL_DEPTH_TEST);
@@ -595,6 +601,10 @@ void EditorScreen::render() {
 	}
 	glEnable(GL_CULL_FACE);
 
+#if defined(PLATFORM_DESKTOP)
+	glEnable(GL_FRAMEBUFFER_SRGB);
+	glEnable(GL_SAMPLE_SHADING);
+#endif
 	Shaders::object->use();
 	for (auto& obstacle: scene.obstacles) {
 		Shaders::object->setFloat("uAlpha", getObstacleOpacity(obstacle));
@@ -603,12 +613,18 @@ void EditorScreen::render() {
 				   obstacle.getKinematicState()->getPosition(),
 				   obstacle.getKinematicState()->getRotation());
 	}
+#if defined(PLATFORM_DESKTOP)
+	glDisable(GL_SAMPLE_SHADING);
+#endif
 	glDisable(GL_BLEND);
 
 	glDepthFunc(GL_ALWAYS);
 	drawObject(Meshes::ball.get(), scene.ball.getTexture(),
 			   planarToWorld(scene.ball.descriptor->initialPosition),
 			   glm::mat3(1));
+#if defined(PLATFORM_DESKTOP)
+	glDisable(GL_FRAMEBUFFER_SRGB);
+#endif
 
 
 	Shaders::outline->use();
@@ -678,10 +694,10 @@ void EditorScreen::drawObject(const Mesh<ObjectVertex>* model, const Texture* te
 	auto worldMatrix = buildScaledWorldMatrix(rotation, position, scale);
 
 	auto bodyToView = camera.getViewMatrix() * worldMatrix;
-	auto bodyToViewRotation = camera.getWorldToViewRotationMatrix() * rotation;
-
-	Shaders::object->setMat3("uBodyToViewRot", bodyToViewRotation, false);
 	Shaders::object->setMat4("uBodyToView", bodyToView);
+
+	auto bodyToViewRotation = camera.getWorldToViewRotationMatrix() * rotation;
+	Shaders::object->setMat3("uBodyToViewRot", bodyToViewRotation, false);
 
 	texture->bind(0);
 	model->draw();
@@ -747,6 +763,7 @@ void EditorScreen::updateObstacleMotionPropertiesList() {
 
 	if (anySelectedObstacles) {
 		std::vector<std::string> types;
+		types.reserve((int)IMotionSpec::Type::COUNT);
 		for (int i = 0; i < (int)IMotionSpec::Type::COUNT; i++)
 			types.push_back(IMotionSpec::getTypeName((IMotionSpec::Type)i));
 

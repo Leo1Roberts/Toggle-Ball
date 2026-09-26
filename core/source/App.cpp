@@ -41,6 +41,9 @@ App::App(std::unique_ptr<AbstractWindow> appWindow) : window(std::move(appWindow
 	quadMesh = std::make_unique<Mesh<ScreenVertex>>(quadVertices, quadIndices);
 	quadMesh->setData(quadVertices, quadIndices);
 
+#if defined(PLATFORM_DESKTOP)
+	glMinSampleShading(0.5f);
+#endif
 	glEnable(GL_SCISSOR_TEST);
 	glEnable(GL_CULL_FACE);
 	glDisable(GL_BLEND);

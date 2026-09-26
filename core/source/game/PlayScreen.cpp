@@ -40,9 +40,13 @@ PlayScreen::PlayScreen(const LevelDescriptor& levelToPlay, const std::function<v
 	auto levelButton = uiManager.addNode(std::make_unique<UIButton>(levelToPlay.name, Theme::SecondaryOutline));
 	levelButton->setLayout({
 		.anchor = Anchor::BottomLeft,
-		.widthMode = SizingMode::Absolute, .width = 100.f,
+		.widthMode = SizingMode::Wrap,
 		.heightMode = SizingMode::Absolute, .height = 60.f,
 		.margin = glm::vec2(20.f)
+	});
+	levelButton->setTextLayout({
+		.widthMode = SizingMode::Wrap,
+		.padding = {16.f, 0.f}
 	});
 	levelButton->setOnTrigger(browseLevelsCallback);
 

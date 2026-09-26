@@ -90,6 +90,9 @@ void GameWorld::render() const {
 	Shaders::object->setVec3("uUpDirection", viewUpDirection);
 	Shaders::object->setVec3("uSunDirection", viewSunDirection);
 
+#if defined(PLATFORM_DESKTOP)
+	glEnable(GL_FRAMEBUFFER_SRGB);
+#endif
 	drawObject(Meshes::plane.get(), Textures::white.get(),
 			   {-1.f, 0, level.arenaHeight / 2.f},
 			   backgroundRotation,
@@ -100,6 +103,9 @@ void GameWorld::render() const {
 			   ball.getKinematicState()->rotation,
 			   glm::vec3(ball.getProperties().radius));
 
+#if defined(PLATFORM_DESKTOP)
+	glEnable(GL_SAMPLE_SHADING);
+#endif
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_LESS);
 	for (const auto& obstacle: obstacles)
@@ -107,6 +113,10 @@ void GameWorld::render() const {
 				   obstacle.getKinematicState()->getPosition(),
 				   obstacle.getKinematicState()->getRotation());
 	glDisable(GL_DEPTH_TEST);
+#if defined(PLATFORM_DESKTOP)
+	glDisable(GL_FRAMEBUFFER_SRGB);
+	glDisable(GL_SAMPLE_SHADING);
+#endif
 }
 
 
@@ -147,13 +157,13 @@ void GameWorld::updatePhysics(microseconds dt) {
 
 
 void GameWorld::drawObject(const Mesh<ObjectVertex>* model, const Texture* texture, glm::vec3 position, const glm::mat3& rotation, glm::vec3 scale) const {
-	glm::mat4 worldMatrix = buildScaledWorldMatrix(rotation, position, scale);
+	auto worldMatrix = buildScaledWorldMatrix(rotation, position, scale);
 
-	glm::mat4 bodyToView = camera.getViewMatrix() * worldMatrix;
-	glm::mat3 bodyToViewRotation = camera.getWorldToViewRotationMatrix() * rotation;
-
-	Shaders::object->setMat3("uBodyToViewRot", bodyToViewRotation, false);
+	auto bodyToView = camera.getViewMatrix() * worldMatrix;
 	Shaders::object->setMat4("uBodyToView", bodyToView);
+
+	auto bodyToViewRotation = camera.getWorldToViewRotationMatrix() * rotation;
+	Shaders::object->setMat3("uBodyToViewRot", bodyToViewRotation, false);
 
 	texture->bind(0);
 	model->draw();
