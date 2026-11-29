@@ -51,7 +51,7 @@ bool UIPanel::containsPrecise(glm::vec2 point) const {
 	float dx = std::abs(point.x - centreX);
 	float dy = std::abs(point.y - centreY);
 
-	float cornerRadius = std::min(panelStyle.cornerRadius, bounds.height());
+	float cornerRadius = std::min(panelStyle.cornerRadius, std::min(halfWidth, halfHeight));
 
 	float circleCentreX = halfWidth - cornerRadius;
 	float circleCentreY = halfHeight - cornerRadius;
