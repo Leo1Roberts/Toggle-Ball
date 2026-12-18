@@ -30,7 +30,7 @@ void GlfwWindow::toggleFullscreen() {
 
 void GlfwWindow::setCursor(const Cursor& cursor) {
 	// Cursor textures are double the size of the cursor itself, with the hotspot in the centre
-	int size = 2 * System::getCursorSize().value_or((int)(24.f * config.dpiScale));
+	int size = 2 * System::getCursorSize().value_or((int)(32.f * config.dpiScale));
 
 	if (size != cursorSize || activeCursor != cursor) {
 		activeCursor = cursor;

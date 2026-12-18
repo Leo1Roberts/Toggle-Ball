@@ -8,7 +8,7 @@
 class UIButton;
 class PlayScreen : public Screen {
 public:
-	explicit PlayScreen(const LevelDescriptor& levelToPlay, const std::function<void()>& browseLevelsCallback);
+	PlayScreen(const LevelDescriptor& levelToPlay, const std::function<void()>& browseLevelsCallback);
 
 	void processEvent(const Event& event) override;
 	void update(microseconds dt) override;

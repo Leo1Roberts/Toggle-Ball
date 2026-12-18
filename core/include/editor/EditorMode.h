@@ -9,7 +9,7 @@
 
 class EditorMode : public AppMode {
 public:
-	EditorMode(const std::function<void()>& quitCallback);
+	explicit EditorMode(const std::function<void()>& quitCallback);
 
 	void tick(microseconds dt) override;
 	void resize(int windowWidth, int windowHeight, float windowDPI) override;
