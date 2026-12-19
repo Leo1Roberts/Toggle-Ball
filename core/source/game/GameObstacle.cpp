@@ -19,7 +19,8 @@ bool GameObstacle::collideWithCap(GameBall& ball, glm::vec3 cap) const {
 	float radii = ball.getProperties().radius + descriptor->shape->minorRadius;
 	if (distanceToBallSq < radii * radii && distanceToBallSq > 0.000001f) {
 		float distanceToBall = std::sqrt(distanceToBallSq);
-		ball.collideWithPointOnObstacle(*this, capToBall / distanceToBall, distanceToBall - descriptor->shape->minorRadius);
+		ball.collideWithPointOnObstacle(
+				*this, capToBall / distanceToBall, distanceToBall - descriptor->shape->minorRadius);
 		return true;
 	}
 	return false;
@@ -41,6 +42,6 @@ bool GameObstacle::notifyOfContactWithBall(const GameBall& ball) {
 
 PlaneDescriptor GameObstacle::getCapDividingPlane(glm::vec3 cap, float capAngle) const {
 	float angle = kinematicState.getAngle() + capAngle;
-	glm::vec3 normal = { 0.f, std::cos(angle), std::sin(angle) };
-	return { normal, kinematicState.getPosition() + kinematicState.getRotation() * cap };
+	glm::vec3 normal = {0.f, std::cos(angle), std::sin(angle)};
+	return {normal, kinematicState.getPosition() + kinematicState.getRotation() * cap};
 }

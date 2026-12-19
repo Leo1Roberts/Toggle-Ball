@@ -195,7 +195,8 @@ std::string OscillatingPositionSpec::serializeData() const {
 	std::ostringstream ss;
 	ss << std::fixed << std::setprecision(6);
 
-	ss << position1.x << "," << position1.y << "," << position2.x << "," << position2.y << "," << angle << "," << angularFrequencyA << "," << angularFrequencyB;
+	ss << position1.x << "," << position1.y << "," << position2.x << "," << position2.y << "," << angle << ","
+	   << angularFrequencyA << "," << angularFrequencyB;
 
 	return ss.str();
 }
@@ -203,7 +204,8 @@ OscillatingPositionSpec::OscillatingPositionSpec(const std::string& data) {
 	std::istringstream ss(data);
 
 	char c;
-	if (!(ss >> position1.x >> c >> position1.y >> c >> position2.x >> c >> position2.y >> c >> angle >> c >> angularFrequencyA >> c >> angularFrequencyB))
+	if (!(ss >> position1.x >> c >> position1.y >> c >> position2.x >> c >> position2.y >> c >> angle >> c >>
+		  angularFrequencyA >> c >> angularFrequencyB))
 		throw std::invalid_argument("Invalid oscillating position motion data format");
 
 	setAngle(angle);
@@ -213,7 +215,8 @@ std::string OscillatingAngleSpec::serializeData() const {
 	std::ostringstream ss;
 	ss << std::fixed << std::setprecision(6);
 
-	ss << position.x << "," << position.y << "," << angle1 << "," << angle2 << "," << angularFrequencyA << "," << angularFrequencyB;
+	ss << position.x << "," << position.y << "," << angle1 << "," << angle2 << "," << angularFrequencyA << ","
+	   << angularFrequencyB;
 
 	return ss.str();
 }
@@ -221,7 +224,8 @@ OscillatingAngleSpec::OscillatingAngleSpec(const std::string& data) {
 	std::istringstream ss(data);
 
 	char c;
-	if (!(ss >> position.x >> c >> position.y >> c >> angle1 >> c >> angle2 >> c >> angularFrequencyA >> c >> angularFrequencyB))
+	if (!(ss >> position.x >> c >> position.y >> c >> angle1 >> c >> angle2 >> c >> angularFrequencyA >> c >>
+		  angularFrequencyB))
 		throw std::invalid_argument("Invalid oscillating angle motion data format");
 }
 
@@ -247,19 +251,20 @@ void OscillatingPositionSpec::setAngle(float radians) {
 	rotation = angleToRotation2D(radians);
 }
 
-void SpinningSpec::setInitialAngle(float radians) {
-	initialAngle = wrapAngle(radians);
-}
+void SpinningSpec::setInitialAngle(float radians) { initialAngle = wrapAngle(radians); }
 
 
-void IMotionSpec::generateDomainMesh(Mesh<ObjectVertex>& domainMesh, const AbstractShapeSpec* shapeSpec, float uiToWorldScale) const {
+void IMotionSpec::generateDomainMesh(
+		Mesh<ObjectVertex>& domainMesh, const AbstractShapeSpec* shapeSpec, float uiToWorldScale) const {
 	std::vector<ObjectVertex> vs;
 	std::vector<Index> is;
 	buildDomainMesh(vs, is, shapeSpec, uiToWorldScale);
 	domainMesh.setData(vs, is);
 }
 
-void TogglingPositionSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::vector<Index>& is, const AbstractShapeSpec* shapeSpec, float uiToWorldScale) const {
+void TogglingPositionSpec::buildDomainMesh(
+		std::vector<ObjectVertex>& vs, std::vector<Index>& is, const AbstractShapeSpec* shapeSpec,
+		float uiToWorldScale) const {
 	std::vector<ObjectVertex> vs_shadow;
 	std::vector<Index> is_shadow;
 	shapeSpec->buildShadowMesh(vs_shadow, is_shadow);
@@ -306,13 +311,14 @@ void TogglingPositionSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::v
 				float endAng = std::abs(wrapAngle(diffAngle - angle - arc->getHalfArcAngle() + glm::pi<float>()));
 				if (std::abs(startAng - endAng) < 0.001f) { // Equal
 					bottomPointA = positionA + rotation * arc->getLeftCap() - diffPerpUnit * arc->minorRadius;
-					line2Length += arc->getRightCap().x- arc->getLeftCap().x;
+					line2Length += arc->getRightCap().x - arc->getLeftCap().x;
 				} else if (startAng < endAng)
 					bottomPointA = positionA + rotation * arc->getRightCap() - diffPerpUnit * arc->minorRadius;
 				else
 					bottomPointA = positionA + rotation * arc->getLeftCap() - diffPerpUnit * arc->minorRadius;
 			}
-		} else return;
+		} else
+			return;
 
 		const float dotDiameter = uiToWorldScale * Settings::Sizes.outlineWidth;
 
@@ -332,8 +338,12 @@ void TogglingPositionSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::v
 		float dotSpacing = dotDiameter * 2.f;
 		glm::vec3 dotShift = planarToWorld(diffUnit * dotSpacing);
 
-		glm::vec3 start1 = planarToWorld(topPointA - diffPerpUnit / 2.f * dotDiameter + diffUnit * (line1Length - (dotSpacing * (float)(numDots1 - 1))) / 2.f);
-		glm::vec3 start2 = planarToWorld(bottomPointA + diffPerpUnit / 2.f * dotDiameter + diffUnit * (line2Length - (dotSpacing * (float)(numDots2 - 1))) / 2.f);
+		glm::vec3 start1 = planarToWorld(
+				topPointA - diffPerpUnit / 2.f * dotDiameter +
+				diffUnit * (line1Length - (dotSpacing * (float)(numDots1 - 1))) / 2.f);
+		glm::vec3 start2 = planarToWorld(
+				bottomPointA + diffPerpUnit / 2.f * dotDiameter +
+				diffUnit * (line2Length - (dotSpacing * (float)(numDots2 - 1))) / 2.f);
 
 		if (drawDots) {
 			glm::vec3 dotCentre = start1;
@@ -341,7 +351,9 @@ void TogglingPositionSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::v
 				vs.emplace_back(dotCentre, glm::vec2(), glm::vec3());
 				for (int i = 0; i < SECTORS_PER_DOT; i++) {
 					float ang = (float)i / (float)SECTORS_PER_DOT * glm::two_pi<float>();
-					vs.emplace_back(dotCentre + planarToWorld({std::cos(ang), std::sin(ang)}) * dotDiameter / 2.f, glm::vec2(), glm::vec3());
+					vs.emplace_back(
+							dotCentre + planarToWorld({std::cos(ang), std::sin(ang)}) * dotDiameter / 2.f, glm::vec2(),
+							glm::vec3());
 				}
 
 				int CENTRE_INDEX = d * (SECTORS_PER_DOT + 1);
@@ -362,7 +374,9 @@ void TogglingPositionSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::v
 				vs.emplace_back(dotCentre, glm::vec2(), glm::vec3());
 				for (int i = 0; i < SECTORS_PER_DOT; i++) {
 					float ang = (float)i / (float)SECTORS_PER_DOT * glm::two_pi<float>();
-					vs.emplace_back(dotCentre + planarToWorld({std::cos(ang), std::sin(ang)}) * dotDiameter / 2.f, glm::vec2(), glm::vec3());
+					vs.emplace_back(
+							dotCentre + planarToWorld({std::cos(ang), std::sin(ang)}) * dotDiameter / 2.f, glm::vec2(),
+							glm::vec3());
 				}
 
 				int CENTRE_INDEX = numDots1 * (SECTORS_PER_DOT + 1) + d * (SECTORS_PER_DOT + 1);
@@ -381,20 +395,20 @@ void TogglingPositionSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::v
 	}
 
 	glm::mat3 rot = angleToRotation3D(angle);
-	for (glm::vec3 pos : {planarToWorld(positionA), planarToWorld(positionB)}) {
+	for (glm::vec3 pos: {planarToWorld(positionA), planarToWorld(positionB)}) {
 		auto offset = (Index)vs.size();
 
 		std::ranges::transform(vs_shadow, std::back_inserter(vs), [pos, rot](const ObjectVertex& v) {
 			return ObjectVertex(pos + rot * v.position, v.uv, v.normal, v.color);
 		});
 
-		std::ranges::transform(is_shadow, std::back_inserter(is), [offset](Index i) {
-			return offset + i;
-		});
+		std::ranges::transform(is_shadow, std::back_inserter(is), [offset](Index i) { return offset + i; });
 	}
 }
 
-void TogglingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::vector<Index>& is, const AbstractShapeSpec* shapeSpec, float uiToWorldScale) const {
+void TogglingAngleSpec::buildDomainMesh(
+		std::vector<ObjectVertex>& vs, std::vector<Index>& is, const AbstractShapeSpec* shapeSpec,
+		float uiToWorldScale) const {
 	std::vector<ObjectVertex> vs_shadow;
 	std::vector<Index> is_shadow;
 	shapeSpec->buildShadowMesh(vs_shadow, is_shadow);
@@ -422,7 +436,8 @@ void TogglingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::vect
 		}
 		dotsArc1Radius = arc->getArcRadius() + arc->minorRadius - dotDiameter / 2.f;
 		dotsArc2Radius = arc->getArcRadius() - arc->minorRadius + dotDiameter / 2.f;
-	} else return;
+	} else
+		return;
 
 	float absArcAngle = std::abs(dotsArcAngle);
 	float sign = dotsArcAngle < 0.f ? -1.f : 1.f;
@@ -455,7 +470,9 @@ void TogglingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::vect
 		vs.emplace_back(dotCentre, glm::vec2(), glm::vec3());
 		for (int i = 0; i < SECTORS_PER_DOT; i++) {
 			float ang = (float)i / (float)SECTORS_PER_DOT * glm::two_pi<float>();
-			vs.emplace_back(dotCentre + planarToWorld({std::cos(ang), std::sin(ang)}) * dotDiameter / 2.f, glm::vec2(), glm::vec3());
+			vs.emplace_back(
+					dotCentre + planarToWorld({std::cos(ang), std::sin(ang)}) * dotDiameter / 2.f, glm::vec2(),
+					glm::vec3());
 		}
 
 		int CENTRE_INDEX = d * (SECTORS_PER_DOT + 1);
@@ -477,7 +494,9 @@ void TogglingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::vect
 		vs.emplace_back(dotCentre, glm::vec2(), glm::vec3());
 		for (int i = 0; i < SECTORS_PER_DOT; i++) {
 			float ang = (float)i / (float)SECTORS_PER_DOT * glm::two_pi<float>();
-			vs.emplace_back(dotCentre + planarToWorld({std::cos(ang), std::sin(ang)}) * dotDiameter / 2.f, glm::vec2(), glm::vec3());
+			vs.emplace_back(
+					dotCentre + planarToWorld({std::cos(ang), std::sin(ang)}) * dotDiameter / 2.f, glm::vec2(),
+					glm::vec3());
 		}
 
 		int CENTRE_INDEX = numDots1 * (SECTORS_PER_DOT + 1) + d * (SECTORS_PER_DOT + 1);
@@ -493,7 +512,7 @@ void TogglingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::vect
 		dotAngle += dotShift2;
 	}
 
-	for (float angle : {angleA, angleB}) {
+	for (float angle: {angleA, angleB}) {
 		auto offset = (Index)vs.size();
 
 		glm::mat3 rot = angleToRotation3D(angle);
@@ -501,13 +520,12 @@ void TogglingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::vect
 			return ObjectVertex(rot * v.position, v.uv, v.normal, v.color);
 		});
 
-		std::ranges::transform(is_shadow, std::back_inserter(is), [offset](Index i) {
-			return offset + i;
-		});
+		std::ranges::transform(is_shadow, std::back_inserter(is), [offset](Index i) { return offset + i; });
 	}
 }
 
-void SpinningSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::vector<Index>& is, const AbstractShapeSpec* shapeSpec, float) const {
+void SpinningSpec::buildDomainMesh(
+		std::vector<ObjectVertex>& vs, std::vector<Index>& is, const AbstractShapeSpec* shapeSpec, float) const {
 	if (auto* segment = dynamic_cast<const SegmentSpec*>(shapeSpec)) {
 		vs.reserve(1 + SECTORS_PER_CIRCLE);
 		is.reserve(SECTORS_PER_CIRCLE * 3);
@@ -535,17 +553,18 @@ void SpinningSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::vector<In
 			float outerRadius = arc->getArcRadius() + arc->minorRadius;
 			vs.emplace_back(planarToWorld({x * innerRadius, y * innerRadius}), glm::vec2(), glm::vec3());
 			vs.emplace_back(planarToWorld({x * outerRadius, y * outerRadius}), glm::vec2(), glm::vec3());
-			is.push_back(i*2);
-			is.push_back(i*2 + 1);
-			is.push_back((i*2 + 3) % (SECTORS_PER_CIRCLE * 2));
-			is.push_back(i*2);
-			is.push_back((i*2 + 3) % (SECTORS_PER_CIRCLE * 2));
-			is.push_back((i*2 + 2) % (SECTORS_PER_CIRCLE * 2));
+			is.push_back(i * 2);
+			is.push_back(i * 2 + 1);
+			is.push_back((i * 2 + 3) % (SECTORS_PER_CIRCLE * 2));
+			is.push_back(i * 2);
+			is.push_back((i * 2 + 3) % (SECTORS_PER_CIRCLE * 2));
+			is.push_back((i * 2 + 2) % (SECTORS_PER_CIRCLE * 2));
 		}
 	}
 }
 
-void OscillatingPositionSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::vector<Index>& is, const AbstractShapeSpec* shapeSpec, float) const {
+void OscillatingPositionSpec::buildDomainMesh(
+		std::vector<ObjectVertex>& vs, std::vector<Index>& is, const AbstractShapeSpec* shapeSpec, float) const {
 	if (auto* segment = dynamic_cast<const SegmentSpec*>(shapeSpec)) {
 		vs.reserve((SECTORS_PER_SEMICIRCLE + 1) * 4 + 2);
 		is.reserve((SECTORS_PER_SEMICIRCLE + 1) * 18);
@@ -618,7 +637,8 @@ void OscillatingPositionSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std
 		is.push_back(2);
 		is.push_back(SECTORS_PER_SEMICIRCLE * 4 + 2);
 	} else if (auto* arc = dynamic_cast<const ArcSpec*>(shapeSpec)) {
-		const int NUM_SECTORS = (int)std::ceil((float)SECTORS_PER_SEMICIRCLE * arc->getArcAngle() * glm::one_over_pi<float>());
+		const int NUM_SECTORS =
+				(int)std::ceil((float)SECTORS_PER_SEMICIRCLE * arc->getArcAngle() * glm::one_over_pi<float>());
 
 		vs.reserve((SECTORS_PER_SEMICIRCLE + 1) * 4 + 2 + (NUM_SECTORS + 1) * 4);
 		is.reserve(SECTORS_PER_SEMICIRCLE * 18 + NUM_SECTORS * 18);
@@ -714,7 +734,8 @@ void OscillatingPositionSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std
 	}
 }
 
-void OscillatingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::vector<Index>& is, const AbstractShapeSpec* shapeSpec, float) const {
+void OscillatingAngleSpec::buildDomainMesh(
+		std::vector<ObjectVertex>& vs, std::vector<Index>& is, const AbstractShapeSpec* shapeSpec, float) const {
 	if (auto* segment = dynamic_cast<const SegmentSpec*>(shapeSpec)) {
 		bool fullCircle = std::abs(angle2 - angle1) >= glm::two_pi<float>();
 		float domainStartAngle, domainEndAngle;
@@ -726,7 +747,8 @@ void OscillatingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::v
 			domainEndAngle = std::max(angle1, angle2);
 		}
 
-		const int NUM_SECTORS = (int)std::ceil((float)SECTORS_PER_SEMICIRCLE * (domainEndAngle - domainStartAngle) * glm::one_over_pi<float>());
+		const int NUM_SECTORS = (int)std::ceil(
+				(float)SECTORS_PER_SEMICIRCLE * (domainEndAngle - domainStartAngle) * glm::one_over_pi<float>());
 
 		int vsSize = 1 + 2 * (NUM_SECTORS + 1);
 		int isSize = 6 * NUM_SECTORS;
@@ -739,7 +761,7 @@ void OscillatingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::v
 
 		int START_INDEX = 0;
 		if (!fullCircle) {
-			for (float currentAngle : {domainStartAngle, domainEndAngle}) {
+			for (float currentAngle: {domainStartAngle, domainEndAngle}) {
 				glm::mat2 currentRot = angleToRotation2D(currentAngle);
 				glm::vec2 start = currentRot * segment->getRightCap();
 				glm::vec2 end = currentRot * segment->getLeftCap();
@@ -749,8 +771,18 @@ void OscillatingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::v
 				for (int i = 0; i <= SECTORS_PER_SEMICIRCLE; i++) {
 					float angStartCap = currentAngle - (float)i / (float)SECTORS_PER_SEMICIRCLE * glm::pi<float>();
 					float angEndCap = currentAngle + (float)i / (float)SECTORS_PER_SEMICIRCLE * glm::pi<float>();
-					vs.emplace_back(planarToWorld(start + glm::vec2(-std::sin(angStartCap) * segment->minorRadius, std::cos(angStartCap) * segment->minorRadius)), glm::vec2(), glm::vec3());
-					vs.emplace_back(planarToWorld(end + glm::vec2(-std::sin(angEndCap) * segment->minorRadius, std::cos(angEndCap) * segment->minorRadius)), glm::vec2(), glm::vec3());
+					vs.emplace_back(
+							planarToWorld(
+									start + glm::vec2(
+													-std::sin(angStartCap) * segment->minorRadius,
+													std::cos(angStartCap) * segment->minorRadius)),
+							glm::vec2(), glm::vec3());
+					vs.emplace_back(
+							planarToWorld(
+									end + glm::vec2(
+												  -std::sin(angEndCap) * segment->minorRadius,
+												  std::cos(angEndCap) * segment->minorRadius)),
+							glm::vec2(), glm::vec3());
 				}
 				for (int i = START_INDEX + 2; i < START_INDEX + 2 + SECTORS_PER_SEMICIRCLE * 2; i += 2) {
 					// Caps
@@ -812,7 +844,8 @@ void OscillatingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::v
 			end = glm::vec2(-std::sin(endAngle), std::cos(endAngle)) * arc->getArcRadius();
 		}
 
-		const int NUM_SECTORS = (int)std::ceil((float)SECTORS_PER_SEMICIRCLE * (endAngle - startAngle) * glm::one_over_pi<float>());
+		const int NUM_SECTORS =
+				(int)std::ceil((float)SECTORS_PER_SEMICIRCLE * (endAngle - startAngle) * glm::one_over_pi<float>());
 
 		int vsSize = (NUM_SECTORS + 1) * 2;
 		int isSize = NUM_SECTORS * 6;
@@ -830,8 +863,18 @@ void OscillatingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::v
 			for (int i = 0; i <= SECTORS_PER_SEMICIRCLE; i++) {
 				float angStartCap = startAngle - (float)i / (float)SECTORS_PER_SEMICIRCLE * glm::pi<float>();
 				float angEndCap = endAngle + (float)i / (float)SECTORS_PER_SEMICIRCLE * glm::pi<float>();
-				vs.emplace_back(planarToWorld(start + glm::vec2(-std::sin(angStartCap) * arc->minorRadius, std::cos(angStartCap) * arc->minorRadius)), glm::vec2(), glm::vec3());
-				vs.emplace_back(planarToWorld(end + glm::vec2(-std::sin(angEndCap) * arc->minorRadius, std::cos(angEndCap) * arc->minorRadius)), glm::vec2(), glm::vec3());
+				vs.emplace_back(
+						planarToWorld(
+								start + glm::vec2(
+												-std::sin(angStartCap) * arc->minorRadius,
+												std::cos(angStartCap) * arc->minorRadius)),
+						glm::vec2(), glm::vec3());
+				vs.emplace_back(
+						planarToWorld(
+								end + glm::vec2(
+											  -std::sin(angEndCap) * arc->minorRadius,
+											  std::cos(angEndCap) * arc->minorRadius)),
+						glm::vec2(), glm::vec3());
 			}
 			for (int i = 2; i < 2 + SECTORS_PER_SEMICIRCLE * 2; i += 2) {
 				// Caps
@@ -853,8 +896,10 @@ void OscillatingAngleSpec::buildDomainMesh(std::vector<ObjectVertex>& vs, std::v
 			for (int i = 0; i <= NUM_SECTORS; i++) {
 				float ang = startAngle + (float)i / (float)NUM_SECTORS * (endAngle - startAngle);
 				glm::vec2 dir = glm::vec2(-std::sin(ang), std::cos(ang));
-				vs.emplace_back(planarToWorld(dir * (arc->getArcRadius() - arc->minorRadius)), glm::vec2(), glm::vec3());
-				vs.emplace_back(planarToWorld(dir * (arc->getArcRadius() + arc->minorRadius)), glm::vec2(), glm::vec3());
+				vs.emplace_back(
+						planarToWorld(dir * (arc->getArcRadius() - arc->minorRadius)), glm::vec2(), glm::vec3());
+				vs.emplace_back(
+						planarToWorld(dir * (arc->getArcRadius() + arc->minorRadius)), glm::vec2(), glm::vec3());
 			}
 			for (int i = START_INDEX; i < START_INDEX + NUM_SECTORS * 2; i += 2) {
 				is.push_back(i + 0);
@@ -932,11 +977,14 @@ void SpinningSpec::stepKinematicState(ObstacleKinematicState& kinematicState, co
 	kinematicState.setAngle(kinematicState.getAngle() + kinematicState.getAngularSpeed() * PHYSICS_TIMESTEP);
 }
 
-void OscillatingPositionSpec::stepKinematicState(ObstacleKinematicState& kinematicState, const Smoother& smoother) const {
+void OscillatingPositionSpec::stepKinematicState(
+		ObstacleKinematicState& kinematicState, const Smoother& smoother) const {
 	float angularFrequency = glm::mix(angularFrequencyA, angularFrequencyB, smoother.getCurrentPosition());
 	kinematicState.setPhase(kinematicState.getPhase() + angularFrequency * PHYSICS_TIMESTEP);
-	kinematicState.setPosition(planarToWorld(glm::mix(position1, position2, 0.5f - 0.5f * std::cos(kinematicState.getPhase()))));
-	kinematicState.setVelocity(planarToWorld((position2 - position1) * (0.5f * std::sin(kinematicState.getPhase()) * angularFrequency)));
+	kinematicState.setPosition(
+			planarToWorld(glm::mix(position1, position2, 0.5f - 0.5f * std::cos(kinematicState.getPhase()))));
+	kinematicState.setVelocity(
+			planarToWorld((position2 - position1) * (0.5f * std::sin(kinematicState.getPhase()) * angularFrequency)));
 }
 
 void OscillatingAngleSpec::stepKinematicState(ObstacleKinematicState& kinematicState, const Smoother& smoother) const {
@@ -947,11 +995,13 @@ void OscillatingAngleSpec::stepKinematicState(ObstacleKinematicState& kinematicS
 }
 
 
-void TogglingPositionSpec::updateEditorKinematicState(ObstacleKinematicState& kinematicState, const Smoother& smoother) const {
+void TogglingPositionSpec::updateEditorKinematicState(
+		ObstacleKinematicState& kinematicState, const Smoother& smoother) const {
 	kinematicState.setPosition(planarToWorld(glm::mix(positionA, positionB, smoother.getCurrentPosition())));
 }
 
-void TogglingAngleSpec::updateEditorKinematicState(ObstacleKinematicState& kinematicState, const Smoother& smoother) const {
+void TogglingAngleSpec::updateEditorKinematicState(
+		ObstacleKinematicState& kinematicState, const Smoother& smoother) const {
 	kinematicState.setAngle(glm::mix(angleA, angleB, smoother.getCurrentPosition()));
 }
 
@@ -959,13 +1009,15 @@ void SpinningSpec::updateEditorKinematicState(ObstacleKinematicState& kinematicS
 	kinematicState.setAngle(initialAngle);
 }
 
-void OscillatingPositionSpec::updateEditorKinematicState(ObstacleKinematicState& kinematicState, const Smoother& smoother) const {
+void OscillatingPositionSpec::updateEditorKinematicState(
+		ObstacleKinematicState& kinematicState, const Smoother& smoother) const {
 	bool toggled = smoother.getCurrentPosition() > 0.5f;
 	kinematicState.setPhase(toggled ? glm::pi<float>() : 0.f);
 	kinematicState.setPosition(planarToWorld(toggled ? position2 : position1));
 }
 
-void OscillatingAngleSpec::updateEditorKinematicState(ObstacleKinematicState& kinematicState, const Smoother& smoother) const {
+void OscillatingAngleSpec::updateEditorKinematicState(
+		ObstacleKinematicState& kinematicState, const Smoother& smoother) const {
 	bool toggled = smoother.getCurrentPosition() > 0.5f;
 	kinematicState.setPhase(toggled ? glm::pi<float>() : 0.f);
 	kinematicState.setAngle(toggled ? angle2 : angle1);
@@ -991,7 +1043,9 @@ void OscillatingPositionSpec::translateBy(glm::vec2 vector, bool stateless, bool
 		position2 += vector;
 }
 
-void StaticSpec::rotateBy(float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool, bool, bool individual, const IMotionSpec* base) {
+void StaticSpec::rotateBy(
+		float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool, bool, bool individual,
+		const IMotionSpec* base) {
 	auto baseSpec = (const StaticSpec*)base;
 	setAngle(baseSpec->angle + radians);
 	if (individual)
@@ -999,7 +1053,9 @@ void StaticSpec::rotateBy(float radians, glm::mat2 rotationMatrix, glm::vec2 piv
 	else
 		position = pivot + rotationMatrix * (baseSpec->position - pivot);
 }
-void TogglingPositionSpec::rotateBy(float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool, bool, bool individual, const IMotionSpec* base) {
+void TogglingPositionSpec::rotateBy(
+		float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool, bool, bool individual,
+		const IMotionSpec* base) {
 	auto baseSpec = (const TogglingPositionSpec*)base;
 	setAngle(baseSpec->angle + radians);
 	if (individual) {
@@ -1010,7 +1066,9 @@ void TogglingPositionSpec::rotateBy(float radians, glm::mat2 rotationMatrix, glm
 		positionB = pivot + rotationMatrix * (baseSpec->positionB - pivot);
 	}
 }
-void TogglingAngleSpec::rotateBy(float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool stateless, bool toggled, bool individual, const IMotionSpec* base) {
+void TogglingAngleSpec::rotateBy(
+		float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool stateless, bool toggled, bool individual,
+		const IMotionSpec* base) {
 	auto baseSpec = (const TogglingAngleSpec*)base;
 	angleA = baseSpec->angleA;
 	angleB = baseSpec->angleB;
@@ -1023,7 +1081,9 @@ void TogglingAngleSpec::rotateBy(float radians, glm::mat2 rotationMatrix, glm::v
 	else
 		position = pivot + rotationMatrix * (baseSpec->position - pivot);
 }
-void SpinningSpec::rotateBy(float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool, bool, bool individual, const IMotionSpec* base) {
+void SpinningSpec::rotateBy(
+		float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool, bool, bool individual,
+		const IMotionSpec* base) {
 	auto baseSpec = (const SpinningSpec*)base;
 	setInitialAngle(baseSpec->initialAngle + radians);
 	if (individual)
@@ -1031,7 +1091,9 @@ void SpinningSpec::rotateBy(float radians, glm::mat2 rotationMatrix, glm::vec2 p
 	else
 		position = pivot + rotationMatrix * (baseSpec->position - pivot);
 }
-void OscillatingPositionSpec::rotateBy(float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool, bool, bool individual, const IMotionSpec* base) {
+void OscillatingPositionSpec::rotateBy(
+		float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool, bool, bool individual,
+		const IMotionSpec* base) {
 	auto baseSpec = (const OscillatingPositionSpec*)base;
 	setAngle(baseSpec->angle + radians);
 	if (individual) {
@@ -1042,7 +1104,9 @@ void OscillatingPositionSpec::rotateBy(float radians, glm::mat2 rotationMatrix, 
 		position2 = pivot + rotationMatrix * (baseSpec->position2 - pivot);
 	}
 }
-void OscillatingAngleSpec::rotateBy(float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool stateless, bool toggled, bool individual, const IMotionSpec* base) {
+void OscillatingAngleSpec::rotateBy(
+		float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool stateless, bool toggled, bool individual,
+		const IMotionSpec* base) {
 	auto baseSpec = (const OscillatingAngleSpec*)base;
 	angle1 = baseSpec->angle1;
 	angle2 = baseSpec->angle2;

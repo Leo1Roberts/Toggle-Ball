@@ -18,9 +18,7 @@ public:
 		glActiveTexture(GL_TEXTURE0 + i);
 		glBindTexture(GL_TEXTURE_2D, texture);
 	}
-	static void unbind() {
-		glBindTexture(GL_TEXTURE_2D, 0);
-	}
+	static void unbind() { glBindTexture(GL_TEXTURE_2D, 0); }
 
 	[[nodiscard]] unsigned char* getData() { return data.data(); }
 	[[nodiscard]] int getWidth() const { return width; }
@@ -37,6 +35,6 @@ namespace Textures {
 	extern std::unique_ptr<Texture> basketball;
 
 	void load();
-}
+} // namespace Textures
 
 #endif // TEXTURE_H

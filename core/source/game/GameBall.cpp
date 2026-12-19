@@ -9,7 +9,8 @@
 
 void GameBall::addNaturalForces() {
 	forces.force += glm::vec3(0.f, 0.f, GRAVITY * properties.mass);
-	forces.force -= 0.5f * AIR_DENSITY * properties.dragCoefficient * glm::pi<float>() * properties.radius * properties.radius * length(kinematicState.velocity) * kinematicState.velocity;
+	forces.force -= 0.5f * AIR_DENSITY * properties.dragCoefficient * glm::pi<float>() * properties.radius *
+					properties.radius * length(kinematicState.velocity) * kinematicState.velocity;
 }
 
 void GameBall::applyForces() {
@@ -38,7 +39,9 @@ void GameBall::collideWithPlane(const PlaneDescriptor& plane) { // SIMILAR TO co
 	float separation = dot(plane.normal, kinematicState.position) - plane.dotProduct;
 	if (separation < properties.radius) {
 		glm::vec3 planeToPoint = plane.normal * -separation;
-		glm::vec3 pointVelocity = kinematicState.velocity + cross(kinematicState.angularVelocity, planeToPoint); // Velocity of the contact point relative to the plane
+		glm::vec3 pointVelocity =
+				kinematicState.velocity + cross(kinematicState.angularVelocity,
+												planeToPoint); // Velocity of the contact point relative to the plane
 		float pointPerpendicularSpeed = dot(plane.normal, pointVelocity);
 
 		// Assumes plane is rock solid
@@ -52,8 +55,12 @@ void GameBall::collideWithPlane(const PlaneDescriptor& plane) { // SIMILAR TO co
 		glm::vec3 pointParallelVelocity = pointVelocity - plane.normal * pointPerpendicularSpeed;
 		float pointParallelSpeedSq = length2(pointParallelVelocity);
 		if (pointParallelSpeedSq > 0.00000001f) {
-			glm::vec3 friction = pointParallelVelocity * (FRICTION_COEFFICIENTS[properties.material][MAT_CONCRETE] * totalForce / -std::sqrt(pointParallelSpeedSq));
-			glm::vec3 maxFriction = pointParallelVelocity * -(properties.mass * properties.momentOfInertia / (PHYSICS_TIMESTEP * (properties.momentOfInertia + properties.mass * separation * separation)));
+			glm::vec3 friction = pointParallelVelocity * (FRICTION_COEFFICIENTS[properties.material][MAT_CONCRETE] *
+														  totalForce / -std::sqrt(pointParallelSpeedSq));
+			glm::vec3 maxFriction =
+					pointParallelVelocity *
+					-(properties.mass * properties.momentOfInertia /
+					  (PHYSICS_TIMESTEP * (properties.momentOfInertia + properties.mass * separation * separation)));
 			if (length2(friction) > length2(maxFriction))
 				friction = maxFriction;
 
@@ -66,7 +73,10 @@ void GameBall::collideWithPlane(const PlaneDescriptor& plane) { // SIMILAR TO co
 			// kinematicState.torque -= spin * FRICTION_COEFFICIENTS[properties.material][MAT_CONCRETE] * totalForce * std::cos(std::asin(separation / properties.radius)) * properties.radius * 0.5f;
 			float speedSq = length2(kinematicState.velocity);
 			if (speedSq > 0.0000001f) {
-				glm::vec3 rollingResistance = kinematicState.velocity * (length(force) * ROLLING_RESISTANCE_COEFFICIENTS[properties.material][MAT_CONCRETE] / -std::sqrt(speedSq));
+				glm::vec3 rollingResistance =
+						kinematicState.velocity *
+						(length(force) * ROLLING_RESISTANCE_COEFFICIENTS[properties.material][MAT_CONCRETE] /
+						 -std::sqrt(speedSq));
 				glm::vec3 maxRollingResistance = kinematicState.velocity * -(properties.mass / PHYSICS_TIMESTEP);
 				if (length2(rollingResistance) > length2(maxRollingResistance))
 					rollingResistance = maxRollingResistance;
@@ -101,12 +111,15 @@ bool GameBall::collideWithObstacle(GameObstacle& obstacle) {
 	return colliding && obstacle.notifyOfContactWithBall(*this);
 }
 
-void GameBall::collideWithPointOnObstacle(const GameObstacle& obstacle, glm::vec3 normal, float separation) { // SIMILAR TO collideWithPlane
+void GameBall::collideWithPointOnObstacle(
+		const GameObstacle& obstacle, glm::vec3 normal, float separation) { // SIMILAR TO collideWithPlane
 	glm::vec3 ballToPoint = normal * -separation;
 	glm::vec3 obstacleToPoint = kinematicState.position - obstacle.getKinematicState()->getPosition() + ballToPoint;
 	glm::vec3 ballPointVelocity = kinematicState.velocity + cross(kinematicState.angularVelocity, ballToPoint);
-	glm::vec3 obstaclePointVelocity = obstacle.getKinematicState()->getVelocity() + cross({obstacle.getKinematicState()->getAngularSpeed(), 0, 0}, obstacleToPoint);
-	glm::vec3 pointVelocity = ballPointVelocity - obstaclePointVelocity; // Velocity of the contact point relative to the obstacle
+	glm::vec3 obstaclePointVelocity = obstacle.getKinematicState()->getVelocity() +
+									  cross({obstacle.getKinematicState()->getAngularSpeed(), 0, 0}, obstacleToPoint);
+	glm::vec3 pointVelocity =
+			ballPointVelocity - obstaclePointVelocity; // Velocity of the contact point relative to the obstacle
 	float pointPerpendicularSpeed = dot(normal, pointVelocity);
 
 	// Assumes obstacle is rock solid
@@ -120,8 +133,13 @@ void GameBall::collideWithPointOnObstacle(const GameObstacle& obstacle, glm::vec
 	glm::vec3 pointParallelVelocity = pointVelocity - normal * pointPerpendicularSpeed;
 	float pointParallelSpeedSq = length2(pointParallelVelocity);
 	if (pointParallelSpeedSq > 0.00000001f) { // Apply friction if sliding
-		glm::vec3 friction = pointParallelVelocity * -(FRICTION_COEFFICIENTS[properties.material][obstacle.getDescriptor()->material] * totalForce / std::sqrt(pointParallelSpeedSq));
-		glm::vec3 maxFriction = pointParallelVelocity * -(properties.mass * properties.momentOfInertia / (PHYSICS_TIMESTEP * (properties.momentOfInertia + properties.mass * separation * separation)));
+		glm::vec3 friction = pointParallelVelocity *
+							 -(FRICTION_COEFFICIENTS[properties.material][obstacle.getDescriptor()->material] *
+							   totalForce / std::sqrt(pointParallelSpeedSq));
+		glm::vec3 maxFriction =
+				pointParallelVelocity *
+				-(properties.mass * properties.momentOfInertia /
+				  (PHYSICS_TIMESTEP * (properties.momentOfInertia + properties.mass * separation * separation)));
 		if (length2(friction) > length2(maxFriction))
 			friction = maxFriction;
 
@@ -133,7 +151,11 @@ void GameBall::collideWithPointOnObstacle(const GameObstacle& obstacle, glm::vec
 		glm::vec3 relativeBallParallelVelocity = relativeBallVelocity - normal * dot(normal, relativeBallVelocity);
 		float relativeBallParallelSpeedSq = length2(relativeBallParallelVelocity);
 		if (relativeBallParallelSpeedSq > 0.00000001f) {
-			glm::vec3 rollingResistance = relativeBallParallelVelocity * -(length(force) * ROLLING_RESISTANCE_COEFFICIENTS[properties.material][obstacle.getDescriptor()->material] / std::sqrt(relativeBallParallelSpeedSq));
+			glm::vec3 rollingResistance =
+					relativeBallParallelVelocity *
+					-(length(force) *
+					  ROLLING_RESISTANCE_COEFFICIENTS[properties.material][obstacle.getDescriptor()->material] /
+					  std::sqrt(relativeBallParallelSpeedSq));
 			glm::vec3 maxRollingResistance = relativeBallParallelVelocity * -(properties.mass / PHYSICS_TIMESTEP);
 			if (length2(rollingResistance) > length2(maxRollingResistance))
 				rollingResistance = maxRollingResistance;

@@ -7,13 +7,18 @@
 #include <sstream>
 
 void ObjectVertex::setupLayout() {
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(ObjectVertex), reinterpret_cast<void*>(offsetof(ObjectVertex, position)));
+	glVertexAttribPointer(
+			0, 3, GL_FLOAT, GL_FALSE, sizeof(ObjectVertex), reinterpret_cast<void*>(offsetof(ObjectVertex, position)));
 	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(ObjectVertex), reinterpret_cast<void*>(offsetof(ObjectVertex, uv)));
+	glVertexAttribPointer(
+			1, 2, GL_FLOAT, GL_FALSE, sizeof(ObjectVertex), reinterpret_cast<void*>(offsetof(ObjectVertex, uv)));
 	glEnableVertexAttribArray(1);
-	glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(ObjectVertex), reinterpret_cast<void*>(offsetof(ObjectVertex, normal)));
+	glVertexAttribPointer(
+			2, 3, GL_FLOAT, GL_FALSE, sizeof(ObjectVertex), reinterpret_cast<void*>(offsetof(ObjectVertex, normal)));
 	glEnableVertexAttribArray(2);
-	glVertexAttribPointer(3, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(ObjectVertex), reinterpret_cast<void*>(offsetof(ObjectVertex, color)));
+	glVertexAttribPointer(
+			3, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(ObjectVertex),
+			reinterpret_cast<void*>(offsetof(ObjectVertex, color)));
 	glEnableVertexAttribArray(3);
 }
 
@@ -29,7 +34,8 @@ struct FileIndices {
 
 int addFileIndices(std::vector<FileIndices>* fileIndices, const FileIndices* newIndices) {
 	for (int i = 0; i < fileIndices->size(); i++) {
-		if (fileIndices->at(i).equals(*newIndices)) return i;
+		if (fileIndices->at(i).equals(*newIndices))
+			return i;
 	}
 
 	fileIndices->push_back(*newIndices);
@@ -55,12 +61,14 @@ Mesh<ObjectVertex>::Mesh(const std::string& path, col color) : Mesh(GL_STATIC_DR
 	std::string line;
 
 	while (std::getline(stream, line)) {
-		if (line.empty() || line[0] == '#') continue;
+		if (line.empty() || line[0] == '#')
+			continue;
 
 		std::istringstream lineStream(line);
 		std::string prefix;
 
-		if (!(lineStream >> prefix)) continue;
+		if (!(lineStream >> prefix))
+			continue;
 
 		if (prefix == "v") {
 			glm::vec3 vertex;
@@ -91,7 +99,8 @@ Mesh<ObjectVertex>::Mesh(const std::string& path, col color) : Mesh(GL_STATIC_DR
 	vertices.reserve(size);
 
 	for (int i = 0; i < size; i++)
-		vertices.emplace_back(tempVertices[fileIndices[i].v], tempUVs[fileIndices[i].vt], tempNormals[fileIndices[i].vn], color);
+		vertices.emplace_back(
+				tempVertices[fileIndices[i].v], tempUVs[fileIndices[i].vt], tempNormals[fileIndices[i].vn], color);
 
 	setData(vertices, indices);
 }
@@ -104,4 +113,4 @@ namespace Meshes {
 		ball = std::make_unique<Mesh<ObjectVertex>>("models/Ball.obj");
 		plane = std::make_unique<Mesh<ObjectVertex>>("models/Ground.obj", Color::Boundary);
 	}
-}
+} // namespace Meshes

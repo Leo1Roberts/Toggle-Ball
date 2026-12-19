@@ -10,9 +10,13 @@ class UIButton;
 
 class UIDropDownList : public UIVerticalList {
 public:
-	UIDropDownList(const std::vector<std::string>& options, int defaultOption, const DropDownListStyle& style = {}, float gapToList = 0.f, float optionsSpacing = 0.f);
+	UIDropDownList(
+			const std::vector<std::string>& options, int defaultOption, const DropDownListStyle& style = {},
+			float gapToList = 0.f, float optionsSpacing = 0.f);
 
-	void setOnSelectedOptionChange(const std::function<void(int)>& callback) { onSelectedOptionChangeCallback = callback; }
+	void setOnSelectedOptionChange(const std::function<void(int)>& callback) {
+		onSelectedOptionChangeCallback = callback;
+	}
 	void setValueProvider(const std::function<int()>& provider) { valueProvider = provider; }
 
 	void selectOption(int option, bool silent = false);
@@ -24,7 +28,10 @@ public:
 	void setOptionTextLayout(const Layout& l);
 
 	[[nodiscard]] bool isFocusable() const override { return isVisible() && isActive(); }
-	void onFocusLost(bool cancel) override { if (open) pendingFocusLossClose = true; }
+	void onFocusLost(bool cancel) override {
+		if (open)
+			pendingFocusLossClose = true;
+	}
 
 	UIResponse processEvent(const Event& event) override;
 

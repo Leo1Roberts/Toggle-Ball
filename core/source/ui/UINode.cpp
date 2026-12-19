@@ -5,8 +5,9 @@ glm::vec2 UINode::measure() {
 	glm::vec2 contentSize{0.f, 0.f};
 
 	if (layout.widthMode == SizingMode::Wrap || layout.heightMode == SizingMode::Wrap)
-		for (auto& child : children) {
-			if (!child->isActive()) continue;
+		for (auto& child: children) {
+			if (!child->isActive())
+				continue;
 
 			glm::vec2 childSize = child->measure() + child->layout.margin * 2.f + abs(child->layout.offset);
 
@@ -14,7 +15,7 @@ glm::vec2 UINode::measure() {
 				contentSize = max(contentSize, childSize);
 		}
 	else
-		for (auto& child : children)
+		for (auto& child: children)
 			if (child->isActive())
 				child->measure();
 
@@ -52,23 +53,44 @@ void UINode::updateBounds(Rectangle parentBounds) {
 	auto anchor = glm::vec2(0.f);
 
 	switch (layout.anchor) {
-		case Anchor::TopLeft:	   anchor = {0.0f, 0.0f}; break;
-		case Anchor::TopCentre:	   anchor = {0.5f, 0.0f}; break;
-		case Anchor::TopRight:	   anchor = {1.0f, 0.0f}; break;
-		case Anchor::CentreLeft:   anchor = {0.0f, 0.5f}; break;
-		case Anchor::Centre:	   anchor = {0.5f, 0.5f}; break;
-		case Anchor::CentreRight:  anchor = {1.0f, 0.5f}; break;
-		case Anchor::BottomLeft:   anchor = {0.0f, 1.0f}; break;
-		case Anchor::BottomCentre: anchor = {0.5f, 1.0f}; break;
-		case Anchor::BottomRight:  anchor = {1.0f, 1.0f}; break;
+	case Anchor::TopLeft:
+		anchor = {0.0f, 0.0f};
+		break;
+	case Anchor::TopCentre:
+		anchor = {0.5f, 0.0f};
+		break;
+	case Anchor::TopRight:
+		anchor = {1.0f, 0.0f};
+		break;
+	case Anchor::CentreLeft:
+		anchor = {0.0f, 0.5f};
+		break;
+	case Anchor::Centre:
+		anchor = {0.5f, 0.5f};
+		break;
+	case Anchor::CentreRight:
+		anchor = {1.0f, 0.5f};
+		break;
+	case Anchor::BottomLeft:
+		anchor = {0.0f, 1.0f};
+		break;
+	case Anchor::BottomCentre:
+		anchor = {0.5f, 1.0f};
+		break;
+	case Anchor::BottomRight:
+		anchor = {1.0f, 1.0f};
+		break;
 	}
 
 	glm::vec2 availableSize = max(glm::vec2(0.f), parentBounds.size - layout.margin * 2.f);
 
-	absoluteBounds.width()  = (layout.widthMode  == SizingMode::Stretch) ? availableSize.x * layout.width  : measuredSize.x;
-	absoluteBounds.height() = (layout.heightMode == SizingMode::Stretch) ? availableSize.y * layout.height : measuredSize.y;
+	absoluteBounds.width() =
+			(layout.widthMode == SizingMode::Stretch) ? availableSize.x * layout.width : measuredSize.x;
+	absoluteBounds.height() =
+			(layout.heightMode == SizingMode::Stretch) ? availableSize.y * layout.height : measuredSize.y;
 
-	absoluteBounds.position = parentBounds.position + layout.margin + (availableSize - absoluteBounds.size) * anchor + layout.offset;
+	absoluteBounds.position =
+			parentBounds.position + layout.margin + (availableSize - absoluteBounds.size) * anchor + layout.offset;
 
 	Rectangle innerBounds = absoluteBounds;
 	innerBounds.position += layout.padding;

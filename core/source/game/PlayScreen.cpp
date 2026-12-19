@@ -5,17 +5,19 @@
 #include "ui/UIButton.h"
 
 
-PlayScreen::PlayScreen(const LevelDescriptor& levelToPlay, const std::function<void()>& browseLevelsCallback)
-	: game(levelToPlay) {
+PlayScreen::PlayScreen(const LevelDescriptor& levelToPlay, const std::function<void()>& browseLevelsCallback) :
+	game(levelToPlay) {
 	levelCompleteDisplay = uiManager.addNode<UIButton>();
 	levelCompleteDisplay->hide();
 	levelCompleteDisplay->setOnTrigger([this] { levelCompleteDisplay->deactivate(); });
 
 	auto levelCompleteButton = levelCompleteDisplay->addChild<UIButton>("Level complete!", Theme::SuccessButton);
 	levelCompleteButton->setLayout({
-		.anchor = Anchor::Centre,
-		.widthMode = SizingMode::Absolute, .width = 280.f,
-		.heightMode = SizingMode::Absolute, .height = 80.f,
+			.anchor = Anchor::Centre,
+			.widthMode = SizingMode::Absolute,
+			.width = 280.f,
+			.heightMode = SizingMode::Absolute,
+			.height = 80.f,
 	});
 	levelCompleteButton->setOnTrigger([this] {
 		levelCompleteDisplay->deactivate();
@@ -26,28 +28,26 @@ PlayScreen::PlayScreen(const LevelDescriptor& levelToPlay, const std::function<v
 
 
 	auto restartButton = uiManager.addNode(std::make_unique<UIButton>("Restart", Theme::PrimaryButton));
-	restartButton->setLayout({
-		.anchor = Anchor::TopRight,
-		.widthMode = SizingMode::Absolute, .width = 100.f,
-		.heightMode = SizingMode::Absolute, .height = 60.f,
-		.margin = glm::vec2(20.f)
-	});
+	restartButton->setLayout(
+			{.anchor = Anchor::TopRight,
+			 .widthMode = SizingMode::Absolute,
+			 .width = 100.f,
+			 .heightMode = SizingMode::Absolute,
+			 .height = 60.f,
+			 .margin = glm::vec2(20.f)});
 	restartButton->setOnTrigger([this] {
 		levelCompleteDisplay->deactivate();
 		game.start();
 	});
 
 	auto levelButton = uiManager.addNode(std::make_unique<UIButton>(levelToPlay.name, Theme::SecondaryOutline));
-	levelButton->setLayout({
-		.anchor = Anchor::BottomLeft,
-		.widthMode = SizingMode::Wrap,
-		.heightMode = SizingMode::Absolute, .height = 60.f,
-		.margin = glm::vec2(20.f)
-	});
-	levelButton->setTextLayout({
-		.widthMode = SizingMode::Wrap,
-		.padding = {16.f, 0.f}
-	});
+	levelButton->setLayout(
+			{.anchor = Anchor::BottomLeft,
+			 .widthMode = SizingMode::Wrap,
+			 .heightMode = SizingMode::Absolute,
+			 .height = 60.f,
+			 .margin = glm::vec2(20.f)});
+	levelButton->setTextLayout({.widthMode = SizingMode::Wrap, .padding = {16.f, 0.f}});
 	levelButton->setOnTrigger(browseLevelsCallback);
 
 	game.start();

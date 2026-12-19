@@ -10,22 +10,15 @@
 
 glm::vec3 colorToLinear(col srgb) {
 	glm::vec3 colorVec = srgb;
-	return {
-		std::pow(colorVec.r, 2.2f),
-		std::pow(colorVec.g, 2.2f),
-		std::pow(colorVec.b, 2.2f)
-	};
+	return {std::pow(colorVec.r, 2.2f), std::pow(colorVec.g, 2.2f), std::pow(colorVec.b, 2.2f)};
 }
 
 bool iequals(std::string_view a, std::string_view b) {
 	if (a.length() != b.length())
 		return false;
 
-	return std::ranges::equal(a, b,
-		[](char charA, char charB) {
-			return std::tolower((byte)charA) == std::tolower((byte)charB);
-		}
-	);
+	return std::ranges::equal(
+			a, b, [](char charA, char charB) { return std::tolower((byte)charA) == std::tolower((byte)charB); });
 }
 
 long now_ms() {
@@ -43,7 +36,8 @@ float angleDifference(glm::vec2 newPos, glm::vec2 oldPos, glm::vec2 pivot) {
 	glm::vec2 v1 = oldPos - pivot;
 	glm::vec2 v2 = newPos - pivot;
 
-	if (v1 == glm::vec2(0.f) || v2 == glm::vec2(0.f)) return 0.f;
+	if (v1 == glm::vec2(0.f) || v2 == glm::vec2(0.f))
+		return 0.f;
 
 	return std::atan2(v1.x * v2.y - v1.y * v2.x, dot(v1, v2));
 }

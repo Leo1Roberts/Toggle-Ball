@@ -6,7 +6,8 @@
 #include "glm/gtx/norm.hpp"
 
 
-std::optional<int> EditorContext::getTopObstacleIndex(const std::function<bool(const EditorObstacle&)>& includePredicate, bool prioritiseSelected) const {
+std::optional<int> EditorContext::getTopObstacleIndex(
+		const std::function<bool(const EditorObstacle&)>& includePredicate, bool prioritiseSelected) const {
 	if (prioritiseSelected) {
 		int topSelectedObstacleIndex = -1;
 		float maxSelectedHalfDepth = 0.f;
@@ -30,9 +31,9 @@ std::optional<int> EditorContext::getTopObstacleIndex(const std::function<bool(c
 	for (int i = 0; i < scene.obstacles.size(); i++) {
 		const auto& obstacle = scene.obstacles[i];
 		if (includePredicate(obstacle)) {
-			if (includePredicate(obstacle) && (
-				obstacle.descriptor->shape->getHalfDepth() > maxHalfDepth ||
-				obstacle.descriptor->shape->getHalfDepth() == maxHalfDepth && obstacle.isSelected() >= topIsSelected)) {
+			if (includePredicate(obstacle) && (obstacle.descriptor->shape->getHalfDepth() > maxHalfDepth ||
+											   obstacle.descriptor->shape->getHalfDepth() == maxHalfDepth &&
+													   obstacle.isSelected() >= topIsSelected)) {
 				maxHalfDepth = obstacle.descriptor->shape->getHalfDepth();
 				topObstacleIndex = i;
 				topIsSelected = obstacle.isSelected();
@@ -45,13 +46,17 @@ std::optional<int> EditorContext::getTopObstacleIndex(const std::function<bool(c
 
 	return std::nullopt;
 }
-std::optional<int> EditorContext::getPointedObstacleIndex(glm::vec2 pointerPlanarPosition, bool prioritiseSelected) const {
-	return getTopObstacleIndex([pointerPlanarPosition](const EditorObstacle& obstacle) {
-		return obstacle.isInSelectBox(SelectBox(pointerPlanarPosition));
-	}, prioritiseSelected);
+std::optional<int>
+EditorContext::getPointedObstacleIndex(glm::vec2 pointerPlanarPosition, bool prioritiseSelected) const {
+	return getTopObstacleIndex(
+			[pointerPlanarPosition](const EditorObstacle& obstacle) {
+				return obstacle.isInSelectBox(SelectBox(pointerPlanarPosition));
+			},
+			prioritiseSelected);
 }
 
-std::vector<int> EditorContext::getPointedObstacleIndices(glm::vec2 pointerPlanarPosition, const std::vector<int>& excludedObstacleIndices) const {
+std::vector<int> EditorContext::getPointedObstacleIndices(
+		glm::vec2 pointerPlanarPosition, const std::vector<int>& excludedObstacleIndices) const {
 	std::vector<int> indices;
 	auto hitTestBox = SelectBox(pointerPlanarPosition);
 	for (int i = 0; i < scene.obstacles.size(); i++)
@@ -76,27 +81,28 @@ SnapResult EditorContext::snapPoint(const glm::vec2 point, const std::vector<Ent
 
 		for (int i = 0; i < scene.obstacles.size(); i++) {
 			if (!std::ranges::any_of(excludedEntities, [i](auto entity) {
-				return entity.type == EntityType::Obstacle && i == entity.index;
-			})) {
+					return entity.type == EntityType::Obstacle && i == entity.index;
+				})) {
 				const auto& otherObstacle = scene.obstacles[i];
 				float leftCapDistanceSq = length2(point - otherObstacle.getLeftCapPosition());
 				float rightCapDistanceSq = length2(point - otherObstacle.getRightCapPosition());
 				float minCapDistance = std::min(leftCapDistanceSq, rightCapDistanceSq);
 				if (minCapDistance < shortestCapDistanceSq) {
 					shortestCapDistanceSq = minCapDistance;
-					closestCap = leftCapDistanceSq < rightCapDistanceSq ? otherObstacle.getLeftCapPosition() : otherObstacle.getRightCapPosition();
+					closestCap = leftCapDistanceSq < rightCapDistanceSq ? otherObstacle.getLeftCapPosition()
+																		: otherObstacle.getRightCapPosition();
 					closestCapTangentAngle = otherObstacle.getKinematicState()->getAngle() +
-						(leftCapDistanceSq < rightCapDistanceSq
-						? otherObstacle.descriptor->shape->getLeftCapAngle()
-						: otherObstacle.descriptor->shape->getRightCapAngle());
+											 (leftCapDistanceSq < rightCapDistanceSq
+													  ? otherObstacle.descriptor->shape->getLeftCapAngle()
+													  : otherObstacle.descriptor->shape->getRightCapAngle());
 					closestCapEntity = {EntityType::Obstacle, i};
 				}
 				auto proximityInfo = otherObstacle.getSpineProximity(point);
 				if (proximityInfo.distance < shortestSpineDistance) {
 					shortestSpineDistance = proximityInfo.distance;
 					glm::vec2 offset = length2(proximityInfo.direction) < 0.00000001f
-						? glm::vec2(0.f)
-						: normalize(proximityInfo.direction) * proximityInfo.distance;
+											   ? glm::vec2(0.f)
+											   : normalize(proximityInfo.direction) * proximityInfo.distance;
 					closestSpinePoint = point - offset;
 					closestSpineNormal = offset;
 					closestSpineEntity = {EntityType::Obstacle, i};
@@ -107,18 +113,22 @@ SnapResult EditorContext::snapPoint(const glm::vec2 point, const std::vector<Ent
 		float planarSnappingDistance = Settings::Sizes.snappingDistance * uiToWorldScale;
 		float planarSnappingDistanceSq = planarSnappingDistance * planarSnappingDistance;
 		if (shortestCapDistanceSq < planarSnappingDistanceSq)
-			return {.value = closestCap, .type = SnapType::Cap, .angle = closestCapTangentAngle, .entity = closestCapEntity};
+			return {.value = closestCap,
+					.type = SnapType::Cap,
+					.angle = closestCapTangentAngle,
+					.entity = closestCapEntity};
 		if (shortestSpineDistance < planarSnappingDistance)
-			return {
-				.value = closestSpinePoint, .type = SnapType::Spine,
-				.angle = std::atan2(closestSpineNormal.y, closestSpineNormal.x),
-				.entity = closestSpineEntity
-			};
+			return {.value = closestSpinePoint,
+					.type = SnapType::Spine,
+					.angle = std::atan2(closestSpineNormal.y, closestSpineNormal.x),
+					.entity = closestSpineEntity};
 	}
 	return {.value = point};
 }
 
-SnapResult EditorContext::snapPointRestrictedToShape(glm::vec2 point, const std::vector<EntityReference>& excludedEntities, const std::function<std::vector<glm::vec2>(const EditorObstacle&)>& getPointsOnShape) const {
+SnapResult EditorContext::snapPointRestrictedToShape(
+		glm::vec2 point, const std::vector<EntityReference>& excludedEntities,
+		const std::function<std::vector<glm::vec2>(const EditorObstacle&)>& getPointsOnShape) const {
 	if (quickSettings.snap) {
 		float shortestSpineDistanceSq = std::numeric_limits<float>::max();
 		glm::vec2 closestSpinePoint;
@@ -126,10 +136,10 @@ SnapResult EditorContext::snapPointRestrictedToShape(glm::vec2 point, const std:
 
 		for (int i = 0; i < scene.obstacles.size(); i++)
 			if (!std::ranges::any_of(excludedEntities, [i](auto entity) {
-				return entity.type == EntityType::Obstacle && i == entity.index;
-			})) {
+					return entity.type == EntityType::Obstacle && i == entity.index;
+				})) {
 				const auto& otherObstacle = scene.obstacles[i];
-				for (auto intersection : getPointsOnShape(otherObstacle)) {
+				for (auto intersection: getPointsOnShape(otherObstacle)) {
 					float distanceSq = length2(intersection - point);
 					if (distanceSq < shortestSpineDistanceSq) {
 						shortestSpineDistanceSq = distanceSq;
@@ -147,23 +157,30 @@ SnapResult EditorContext::snapPointRestrictedToShape(glm::vec2 point, const std:
 				float leftCapDistanceSq = length2(closestSpinePoint - target.getLeftCapPosition());
 				float rightCapDistanceSq = length2(closestSpinePoint - target.getRightCapPosition());
 				if (std::min(leftCapDistanceSq, rightCapDistanceSq) < 0.00000001f)
-					return {.value = leftCapDistanceSq < rightCapDistanceSq
-						? target.getLeftCapPosition()
-						: target.getRightCapPosition(),
-						.type = SnapType::Cap,
-						.entity = {EntityType::Obstacle, closestSpineIndex}};
+					return {.value = leftCapDistanceSq < rightCapDistanceSq ? target.getLeftCapPosition()
+																			: target.getRightCapPosition(),
+							.type = SnapType::Cap,
+							.entity = {EntityType::Obstacle, closestSpineIndex}};
 
-				return { .value = closestSpinePoint, .type = SnapType::Spine, .entity = {EntityType::Obstacle, closestSpineIndex} };
+				return {.value = closestSpinePoint,
+						.type = SnapType::Spine,
+						.entity = {EntityType::Obstacle, closestSpineIndex}};
 			}
 		}
 	}
 	return {.value = point};
 }
-SnapResult EditorContext::snapPointRestrictedToLine(glm::vec2 point, const std::vector<EntityReference>& excludedEntities, glm::vec2 pointOnLine, float lineAngle) const {
-	return snapPointRestrictedToShape(point, excludedEntities,
-		[=](const EditorObstacle& obstacle) { return obstacle.getPointsOnLine(pointOnLine, lineAngle); });
+SnapResult EditorContext::snapPointRestrictedToLine(
+		glm::vec2 point, const std::vector<EntityReference>& excludedEntities, glm::vec2 pointOnLine,
+		float lineAngle) const {
+	return snapPointRestrictedToShape(point, excludedEntities, [=](const EditorObstacle& obstacle) {
+		return obstacle.getPointsOnLine(pointOnLine, lineAngle);
+	});
 }
-SnapResult EditorContext::snapPointRestrictedToCircle(glm::vec2 point, const std::vector<EntityReference>& excludedEntities, glm::vec2 circleCentre, float circleRadius) const {
-	return snapPointRestrictedToShape(point, excludedEntities,
-		[=](const EditorObstacle& obstacle) { return obstacle.getPointsOnCircle(circleCentre, circleRadius); });
+SnapResult EditorContext::snapPointRestrictedToCircle(
+		glm::vec2 point, const std::vector<EntityReference>& excludedEntities, glm::vec2 circleCentre,
+		float circleRadius) const {
+	return snapPointRestrictedToShape(point, excludedEntities, [=](const EditorObstacle& obstacle) {
+		return obstacle.getPointsOnCircle(circleCentre, circleRadius);
+	});
 }

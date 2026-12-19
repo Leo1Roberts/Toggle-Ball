@@ -2,10 +2,8 @@
 
 
 UIToggle::UIToggle(bool initialState, const ToggleStyle& toggleStyle) :
-	UIPanel(initialState ? toggleStyle.normalTrackOn : toggleStyle.normalTrackOff),
-	toggleStyle(toggleStyle),
-	state(initialState),
-	handlePosition(initialState) {
+	UIPanel(initialState ? toggleStyle.normalTrackOn : toggleStyle.normalTrackOff), toggleStyle(toggleStyle),
+	state(initialState), handlePosition(initialState) {
 	handleNode = addChild<UIPanel>(toggleStyle.handle);
 	handleNode->setHitTestable(false);
 	updateVisuals();
@@ -13,9 +11,8 @@ UIToggle::UIToggle(bool initialState, const ToggleStyle& toggleStyle) :
 
 
 float UIToggle::getTrackWidth() const {
-	return std::max(0.f, getAbsoluteBounds().width()
-	                     - handleNode->getAbsoluteBounds().width()
-	                     - getLayout().padding.x * 2.f);
+	return std::max(
+			0.f, getAbsoluteBounds().width() - handleNode->getAbsoluteBounds().width() - getLayout().padding.x * 2.f);
 }
 
 
@@ -27,7 +24,8 @@ UIResponse UIToggle::processEvent(const Event& event) {
 				pressed = true;
 				updateVisuals();
 				return UIResponse::Consumed;
-			} break;
+			}
+			break;
 		case PointerAction::Up:
 			if (pointer->button == PointerButton::Primary) {
 				if (pressed && !dragging) {
@@ -40,7 +38,8 @@ UIResponse UIToggle::processEvent(const Event& event) {
 				updateVisuals();
 				dragging = false;
 				return UIResponse::Consumed;
-			} break;
+			}
+			break;
 		case PointerAction::StartDrag:
 			if (pointer->button == PointerButton::Primary) {
 				if (pressed) {
@@ -49,7 +48,8 @@ UIResponse UIToggle::processEvent(const Event& event) {
 					dragStartHandlePosition = handlePosition;
 				}
 				return UIResponse::Consumed;
-			} break;
+			}
+			break;
 		case PointerAction::Drag:
 			if (dragging && !valueProvider) { // Don't allow drag editing if externally driven
 				float trackWidth = getTrackWidth();
@@ -134,16 +134,16 @@ void UIToggle::updateVisuals() {
 	switch (visualState) {
 	case ButtonState::Normal:
 		trackOffStyle = toggleStyle.normalTrackOff;
-		trackOnStyle  = toggleStyle.normalTrackOn;
+		trackOnStyle = toggleStyle.normalTrackOn;
 		break;
 	case ButtonState::Hovered:
 	case ButtonState::Pressed:
 		trackOffStyle = toggleStyle.hoveredTrackOff;
-		trackOnStyle  = toggleStyle.hoveredTrackOn;
+		trackOnStyle = toggleStyle.hoveredTrackOn;
 		break;
 	case ButtonState::Disabled:
 		trackOffStyle = toggleStyle.disabledTrackOff;
-		trackOnStyle  = toggleStyle.disabledTrackOn;
+		trackOnStyle = toggleStyle.disabledTrackOn;
 		break;
 	}
 

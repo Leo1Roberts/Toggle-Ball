@@ -8,7 +8,10 @@
 #include <variant>
 
 
-struct KeyEvent { KeyChord chord; KeyAction action; };
+struct KeyEvent {
+	KeyChord chord;
+	KeyAction action;
+};
 struct PointerEvent {
 	int id{};
 	glm::vec2 position;
@@ -20,10 +23,6 @@ struct PointerEvent {
 	int pointerDownCount = 0;
 };
 
-using Event = std::variant<
-	KeyEvent,
-	char,
-	PointerEvent
->;
+using Event = std::variant<KeyEvent, char, PointerEvent>;
 
 #endif // EVENT_H

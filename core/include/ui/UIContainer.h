@@ -5,9 +5,7 @@
 
 class UIContainer : public UINode {
 public:
-	UIContainer() : UINode() {
-		setHitTestable(false);
-	}
+	UIContainer() : UINode() { setHitTestable(false); }
 };
 
 #endif // UI_CONTAINER_H

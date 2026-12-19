@@ -20,13 +20,10 @@
 inline glm::mat2 angleToRotation2D(float radians) {
 	float c = std::cos(radians);
 	float s = std::sin(radians);
-	return { c,  s,
-			-s,  c };
+	return {c, s, -s, c};
 }
 
-inline float cross2D(glm::vec2 a, glm::vec2 b) {
-	return a.x * b.y - a.y * b.x;
-}
+inline float cross2D(glm::vec2 a, glm::vec2 b) { return a.x * b.y - a.y * b.x; }
 
 [[nodiscard]] float angleDifference(glm::vec2 newPos, glm::vec2 oldPos, glm::vec2 pivot);
 
@@ -41,12 +38,8 @@ enum { // Order of these is important
 };
 float clamp(float val, float min, float max, byte* valPos);
 
-[[nodiscard]] constexpr glm::vec3 planarToWorld(glm::vec2 planarVec) {
-	return {0, planarVec.x, planarVec.y};
-}
-[[nodiscard]] constexpr glm::vec2 worldToPlanar(glm::vec3 worldVec) {
-	return {worldVec.y, worldVec.z};
-}
+[[nodiscard]] constexpr glm::vec3 planarToWorld(glm::vec2 planarVec) { return {0, planarVec.x, planarVec.y}; }
+[[nodiscard]] constexpr glm::vec2 worldToPlanar(glm::vec3 worldVec) { return {worldVec.y, worldVec.z}; }
 
 [[nodiscard]] glm::vec2 pixelsToXNorm(float x, float y, float width, float height);
 

@@ -15,10 +15,7 @@ void CharVertex::setupLayout() {
 }
 
 
-
-void UIText::submitRender(UIManager& manager) {
-	manager.submitText(this);
-}
+void UIText::submitRender(UIManager& manager) { manager.submitText(this); }
 
 
 glm::vec2 UIText::measure() {
@@ -30,9 +27,15 @@ glm::vec2 UIText::measure() {
 		if (layout.heightMode == SizingMode::Absolute) {
 			float availableHeight = layout.height - layout.padding.y * 2.f;
 			switch (textStyle.alignVertical) {
-			case TextAlignVertical::Top:    startY = 0.f; break;
-			case TextAlignVertical::Middle: startY = std::max(0.f, (availableHeight - totalHeight) * 0.5f); break;
-			case TextAlignVertical::Bottom: startY = std::max(0.f, availableHeight - totalHeight); break;
+			case TextAlignVertical::Top:
+				startY = 0.f;
+				break;
+			case TextAlignVertical::Middle:
+				startY = std::max(0.f, (availableHeight - totalHeight) * 0.5f);
+				break;
+			case TextAlignVertical::Bottom:
+				startY = std::max(0.f, availableHeight - totalHeight);
+				break;
 			}
 		}
 
@@ -68,7 +71,8 @@ glm::vec2 UIText::measure() {
 			advance = font->wordSpacing * scaleFactor;
 		else {
 			CharBounds cb = typeface->charLocations[c];
-			if (cb.right == 0.f) cb = typeface->charLocations['?'];
+			if (cb.right == 0.f)
+				cb = typeface->charLocations['?'];
 
 			float charWidth = cb.right - cb.left;
 			float padding = 0.f;
@@ -88,11 +92,11 @@ glm::vec2 UIText::measure() {
 	textLayout.lines.push_back({currentLineStart, (int)text.length(), std::max(0.f, finalLineWidth)});
 
 	float maxLineWidth = 0.f;
-	for (const auto& line : textLayout.lines)
+	for (const auto& line: textLayout.lines)
 		maxLineWidth = std::max(maxLineWidth, line.width);
 
 	float totalHeight = (float)textLayout.lines.size() * textStyle.fontSize +
-	                    (float)(textLayout.lines.size() - 1) * font->lineSpacing * scaleFactor;
+						(float)(textLayout.lines.size() - 1) * font->lineSpacing * scaleFactor;
 
 	textLayout.totalSize = {maxLineWidth, totalHeight};
 
@@ -104,7 +108,8 @@ glm::vec2 UIText::measure() {
 
 
 void UIText::updateGlyphLayout() {
-	if (text.empty()) return;
+	if (text.empty())
+		return;
 
 	auto font = Fonts::get(textStyle.font);
 	auto typeface = font->typeface;
@@ -119,18 +124,30 @@ void UIText::updateGlyphLayout() {
 
 	float startY{};
 	switch (textStyle.alignVertical) {
-	case TextAlignVertical::Top:    startY = 0.f; break;
-	case TextAlignVertical::Middle: startY = (bounds.height() - totalHeight) * 0.5f; break;
-	case TextAlignVertical::Bottom: startY = bounds.height() - totalHeight; break;
+	case TextAlignVertical::Top:
+		startY = 0.f;
+		break;
+	case TextAlignVertical::Middle:
+		startY = (bounds.height() - totalHeight) * 0.5f;
+		break;
+	case TextAlignVertical::Bottom:
+		startY = bounds.height() - totalHeight;
+		break;
 	}
 
 	float currentY = startY;
-	for (const auto& line : textLayout.lines) {
+	for (const auto& line: textLayout.lines) {
 		float currentX{};
 		switch (textStyle.alignHorizontal) {
-		case TextAlignHorizontal::Left:   currentX = 0.f; break;
-		case TextAlignHorizontal::Centre: currentX = (bounds.width() - line.width) * 0.5f; break;
-		case TextAlignHorizontal::Right:  currentX = bounds.width() - line.width; break;
+		case TextAlignHorizontal::Left:
+			currentX = 0.f;
+			break;
+		case TextAlignHorizontal::Centre:
+			currentX = (bounds.width() - line.width) * 0.5f;
+			break;
+		case TextAlignHorizontal::Right:
+			currentX = bounds.width() - line.width;
+			break;
 		}
 
 		if (line.start == line.end) {
@@ -139,7 +156,10 @@ void UIText::updateGlyphLayout() {
 			continue;
 		}
 
-		struct VisualBounds { float left; float right; };
+		struct VisualBounds {
+			float left;
+			float right;
+		};
 		std::vector<VisualBounds> visualBounds(line.end - line.start);
 
 		for (int i = line.start; i < line.end; i++) {
@@ -153,7 +173,8 @@ void UIText::updateGlyphLayout() {
 				visualBounds[localIdx].right = currentX + advance;
 			} else {
 				CharBounds cb = typeface->charLocations[c];
-				if (cb.right == 0.f) cb = typeface->charLocations['?'];
+				if (cb.right == 0.f)
+					cb = typeface->charLocations['?'];
 
 				float charWidth = cb.right - cb.left;
 				float padding = 0.f;
@@ -195,7 +216,8 @@ void UIText::updateGlyphLayout() {
 
 		int lastLocal = line.end - 1 - line.start;
 		textLayout.cursorPositions[line.end] = glm::vec2(visualBounds[lastLocal].right + edgePadding, currentY);
-		textLayout.charAdvances[line.end - 1] = textLayout.cursorPositions[line.end].x - textLayout.cursorPositions[line.end - 1].x;
+		textLayout.charAdvances[line.end - 1] =
+				textLayout.cursorPositions[line.end].x - textLayout.cursorPositions[line.end - 1].x;
 
 		if (line.end < (int)text.length())
 			textLayout.charAdvances[line.end] = 0.f; // \n character
@@ -206,7 +228,8 @@ void UIText::updateGlyphLayout() {
 
 
 int UIText::getIndexAtPosition(glm::vec2 localPos, bool cursor) const {
-	if (textLayout.cursorPositions.empty() || textLayout.lines.empty()) return 0;
+	if (textLayout.cursorPositions.empty() || textLayout.lines.empty())
+		return 0;
 
 	float lineHeight = textStyle.fontSize;
 	if (auto font = Fonts::get(textStyle.font))
@@ -252,28 +275,27 @@ int UIText::getIndexAtPosition(glm::vec2 localPos, bool cursor) const {
 
 std::vector<Rectangle> UIText::getHighlightRects(int start, int end) const {
 	std::vector<Rectangle> rects;
-	if (start >= end) return rects;
+	if (start >= end)
+		return rects;
 
 	int textLength = (int)text.length();
 	start = std::clamp(start, 0, textLength);
-	end   = std::clamp(end,   0, textLength);
-	if (start >= end) return rects;
+	end = std::clamp(end, 0, textLength);
+	if (start >= end)
+		return rects;
 
 	float lineHeight = textStyle.fontSize;
 
-	for (const auto& line : textLayout.lines) {
+	for (const auto& line: textLayout.lines) {
 		int lineStart = std::max(line.start, start);
-		int lineEnd   = std::min(line.end,   end);
+		int lineEnd = std::min(line.end, end);
 
 		if (lineStart < lineEnd) {
 			float startX = textLayout.cursorPositions[lineStart].x;
-			float endX   = textLayout.cursorPositions[lineEnd].x;
-			float y      = textLayout.cursorPositions[lineStart].y;
+			float endX = textLayout.cursorPositions[lineEnd].x;
+			float y = textLayout.cursorPositions[lineStart].y;
 
-			rects.push_back({
-				.position = {startX, y},
-				.size = {endX - startX, lineHeight}
-			});
+			rects.push_back({.position = {startX, y}, .size = {endX - startX, lineHeight}});
 		}
 	}
 
@@ -294,7 +316,7 @@ void UITextRenderer::addText(const UIText* textNode) {
 	const TextLayout& layout = textNode->getTextLayout();
 	const auto& bounds = textNode->getAbsoluteBounds();
 
-	for (const auto& glyph : layout.glyphs) {
+	for (const auto& glyph: layout.glyphs) {
 		float x = bounds.x() + glyph.pos.x;
 		float y = bounds.y() + glyph.pos.y;
 		float width = glyph.size.x;
@@ -303,18 +325,27 @@ void UITextRenderer::addText(const UIText* textNode) {
 		Index base = vertices.size();
 
 		vertices.emplace_back(glm::vec2(x, y), glyph.uvLeftTop, textNode->textStyle.color);
-		vertices.emplace_back(glm::vec2(x, y + height), glm::vec2(glyph.uvLeftTop.x, glyph.uvRightBottom.y), textNode->textStyle.color);
+		vertices.emplace_back(
+				glm::vec2(x, y + height), glm::vec2(glyph.uvLeftTop.x, glyph.uvRightBottom.y),
+				textNode->textStyle.color);
 		vertices.emplace_back(glm::vec2(x + width, y + height), glyph.uvRightBottom, textNode->textStyle.color);
-		vertices.emplace_back(glm::vec2(x + width, y), glm::vec2(glyph.uvRightBottom.x, glyph.uvLeftTop.y), textNode->textStyle.color);
+		vertices.emplace_back(
+				glm::vec2(x + width, y), glm::vec2(glyph.uvRightBottom.x, glyph.uvLeftTop.y),
+				textNode->textStyle.color);
 
-		indices.push_back(base); indices.push_back(base + 1); indices.push_back(base + 2);
-		indices.push_back(base); indices.push_back(base + 2); indices.push_back(base + 3);
+		indices.push_back(base);
+		indices.push_back(base + 1);
+		indices.push_back(base + 2);
+		indices.push_back(base);
+		indices.push_back(base + 2);
+		indices.push_back(base + 3);
 	}
 }
 
 
 void UITextRenderer::flush(const glm::mat4& projectionMatrix) {
-	if (vertices.empty() || !activeTexture) return;
+	if (vertices.empty() || !activeTexture)
+		return;
 
 	Shaders::text->use();
 	Shaders::text->setMat4("uProjection2D", projectionMatrix);

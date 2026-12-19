@@ -9,14 +9,12 @@ struct col {
 	byte r = 0, g = 0, b = 0, a = 0;
 
 	constexpr col() = default;
-	constexpr col(byte r, byte g, byte b, byte a = 255)
-		: r(r), g(g), b(b), a(a) {}
-	constexpr col(const col& color, float alpha)
-		: r(color.r), g(color.g), b(color.b), a((byte)(alpha * 255.f)) {}
-	constexpr col(const glm::vec3& v)
-		: r((byte)(v.r * 255.f)), g((byte)(v.g * 255.f)), b((byte)(v.b * 255.f)), a(255) {}
-	constexpr col(const glm::vec4& v)
-		: r((byte)(v.r * 255.f)), g((byte)(v.g * 255.f)), b((byte)(v.b * 255.f)), a((byte)(v.a * 255.f)) {}
+	constexpr col(byte r, byte g, byte b, byte a = 255) : r(r), g(g), b(b), a(a) {}
+	constexpr col(const col& color, float alpha) : r(color.r), g(color.g), b(color.b), a((byte)(alpha * 255.f)) {}
+	constexpr col(const glm::vec3& v) :
+		r((byte)(v.r * 255.f)), g((byte)(v.g * 255.f)), b((byte)(v.b * 255.f)), a(255) {}
+	constexpr col(const glm::vec4& v) :
+		r((byte)(v.r * 255.f)), g((byte)(v.g * 255.f)), b((byte)(v.b * 255.f)), a((byte)(v.a * 255.f)) {}
 
 	operator glm::vec3() const { return glm::vec3(r, g, b) / 255.f; }
 	operator glm::vec4() const { return glm::vec4(r, g, b, a) / 255.f; }
@@ -57,14 +55,14 @@ namespace Color {
 	constexpr col ObBlobCentralHover = col(90, 0, 230);
 	constexpr col ObBlobCentralPressed = col(70, 0, 179);
 
-	constexpr col StateA        = col(204, 22, 22);
+	constexpr col StateA = col(204, 22, 22);
 	constexpr col StateAHovered = col(173, 19, 19);
 	constexpr col StateAPressed = col(143, 15, 15);
-	constexpr col StateB        = col(22, 95, 204);
+	constexpr col StateB = col(22, 95, 204);
 	constexpr col StateBHovered = col(19, 81, 173);
 	constexpr col StateBPressed = col(15, 67, 143);
 
 	constexpr col ToggleBlob = col(220, 220, 220);
-}
+} // namespace Color
 
 #endif // COLORS_H

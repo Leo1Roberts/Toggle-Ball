@@ -6,8 +6,8 @@
 
 class UIList : public UINode {
 public:
-	UIList(bool vertical, float spacing, float scrollSpeed)
-		: vertical(vertical), spacing(spacing), scrollSpeed(scrollSpeed) {
+	UIList(bool vertical, float spacing, float scrollSpeed) :
+		vertical(vertical), spacing(spacing), scrollSpeed(scrollSpeed) {
 		if (scrollSpeed == 0.f)
 			setHitTestable(false);
 	}
@@ -36,14 +36,12 @@ private:
 
 class UIVerticalList : public UIList {
 public:
-	explicit UIVerticalList(float spacing, float scrollSpeed = 20.f)
-		: UIList(true, spacing, scrollSpeed) {}
+	explicit UIVerticalList(float spacing, float scrollSpeed = 20.f) : UIList(true, spacing, scrollSpeed) {}
 };
 
 class UIHorizontalList : public UIList {
 public:
-	explicit UIHorizontalList(float spacing, float scrollSpeed = 20.f)
-		: UIList(false, spacing, scrollSpeed) {}
+	explicit UIHorizontalList(float spacing, float scrollSpeed = 20.f) : UIList(false, spacing, scrollSpeed) {}
 };
 
 

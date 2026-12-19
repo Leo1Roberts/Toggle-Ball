@@ -9,10 +9,9 @@
 
 class ScaleOperation : public PivotOperation {
 public:
-	ScaleOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition = {})
-		: PivotOperation(ctx, trigger, initialPlanarPosition) {}
-	explicit ScaleOperation(const TransformOperation& other)
-		: PivotOperation(other) {}
+	ScaleOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition = {}) :
+		PivotOperation(ctx, trigger, initialPlanarPosition) {}
+	explicit ScaleOperation(const TransformOperation& other) : PivotOperation(other) {}
 
 	[[nodiscard]] std::vector<BindingHint> getBindingHints() const override;
 	bool updateUI() override;
@@ -25,7 +24,9 @@ protected:
 
 private:
 	void updateTransformation(glm::vec2 newPointerPlanarPosition) override {
-		scale *= std::pow(std::sqrt(length2(newPointerPlanarPosition - pivot) / length2(pointerPlanarPosition - pivot)), precisionMultiplier);
+		scale *= std::pow(
+				std::sqrt(length2(newPointerPlanarPosition - pivot) / length2(pointerPlanarPosition - pivot)),
+				precisionMultiplier);
 	}
 
 	enum class Dimension : int { MajorAndMinor, Major, Minor, COUNT };

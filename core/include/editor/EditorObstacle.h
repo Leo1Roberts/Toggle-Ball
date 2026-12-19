@@ -14,10 +14,7 @@ class Smoother;
 
 class EditorObstacle {
 public:
-	explicit EditorObstacle(ObstacleDescriptor* descriptor) :
-	    descriptor(descriptor) {
-		initKinematicState();
-	}
+	explicit EditorObstacle(ObstacleDescriptor* descriptor) : descriptor(descriptor) { initKinematicState(); }
 
 	~EditorObstacle() = default;
 
@@ -36,17 +33,13 @@ public:
 		invalidateAllMeshes();
 	}
 
-	void invalidateAllMeshes() {
-		obstacleMeshValid = outlineMeshValid = domainMeshValid = false;
-	}
-	void invalidateEphemeralMeshes() {
-		outlineMeshValid = domainMeshValid = false;
-	}
-	void invalidateDomainMesh() {
-		domainMeshValid = false;
-	}
+	void invalidateAllMeshes() { obstacleMeshValid = outlineMeshValid = domainMeshValid = false; }
+	void invalidateEphemeralMeshes() { outlineMeshValid = domainMeshValid = false; }
+	void invalidateDomainMesh() { domainMeshValid = false; }
 
-	void initKinematicState(bool keepPhase = false) { descriptor->motion->initKinematicState(kinematicState, keepPhase); }
+	void initKinematicState(bool keepPhase = false) {
+		descriptor->motion->initKinematicState(kinematicState, keepPhase);
+	}
 	// Only provide numSteps if demonstrating the continuous motion of an obstacle
 	void updateKinematicState(const Smoother& smoother, int numSteps = -1);
 
@@ -54,12 +47,15 @@ public:
 		descriptor->motion->translateBy(vector, stateless, toggled, base->motion.get());
 	}
 	// Pivot given as a world space offset from centre when individual==true
-	void rotateBy(float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool stateless, bool toggled, bool individual, const ObstacleDescriptor* base) const {
-		descriptor->motion->rotateBy(radians, rotationMatrix, pivot, stateless, toggled, individual, base->motion.get());
+	void rotateBy(
+			float radians, glm::mat2 rotationMatrix, glm::vec2 pivot, bool stateless, bool toggled, bool individual,
+			const ObstacleDescriptor* base) const {
+		descriptor->motion->rotateBy(
+				radians, rotationMatrix, pivot, stateless, toggled, individual, base->motion.get());
 	}
-	void scaleBy(float factor, glm::vec2 pivot, bool individual,
-		bool affectMinorRadius, bool affectMajorRadius,
-		const ObstacleDescriptor* base) const {
+	void
+	scaleBy(float factor, glm::vec2 pivot, bool individual, bool affectMinorRadius, bool affectMajorRadius,
+			const ObstacleDescriptor* base) const {
 		descriptor->motion->scaleBy(factor, pivot, individual, base->motion.get());
 		descriptor->shape->scaleBy(factor, affectMinorRadius, affectMajorRadius, base->shape.get());
 	}
@@ -85,20 +81,26 @@ public:
 	void select() { selected = true; }
 	void deselect() { selected = false; }
 	void setSelected(bool select) { selected = select; }
-	[[nodiscard]] bool isInSelectBox(SelectBox box) const { return descriptor->shape->isInSelectBox(kinematicState, box); }
+	[[nodiscard]] bool isInSelectBox(SelectBox box) const {
+		return descriptor->shape->isInSelectBox(kinematicState, box);
+	}
 
 	[[nodiscard]] glm::vec2 getCapPosition(bool left) const;
 	[[nodiscard]] glm::vec2 getLeftCapPosition() const { return getCapPosition(true); }
 	[[nodiscard]] glm::vec2 getRightCapPosition() const { return getCapPosition(false); }
 
-	[[nodiscard]] ProximityInfo getRimProximity(glm::vec2 point) const
-		{ return descriptor->shape->getRimProximity(kinematicState, point); }
-	[[nodiscard]] ProximityInfo getSpineProximity(glm::vec2 point) const
-		{ return descriptor->shape->getSpineProximity(kinematicState, point); }
-	[[nodiscard]] std::vector<glm::vec2> getPointsOnLine(glm::vec2 pointOnLine, float lineAngle) const
-		{ return descriptor->shape->getPointsOnLine(kinematicState, pointOnLine, lineAngle); }
-	[[nodiscard]] std::vector<glm::vec2> getPointsOnCircle(glm::vec2 circleCentre, float circleRadius) const
-		{ return descriptor->shape->getPointsOnCircle(kinematicState, circleCentre, circleRadius); }
+	[[nodiscard]] ProximityInfo getRimProximity(glm::vec2 point) const {
+		return descriptor->shape->getRimProximity(kinematicState, point);
+	}
+	[[nodiscard]] ProximityInfo getSpineProximity(glm::vec2 point) const {
+		return descriptor->shape->getSpineProximity(kinematicState, point);
+	}
+	[[nodiscard]] std::vector<glm::vec2> getPointsOnLine(glm::vec2 pointOnLine, float lineAngle) const {
+		return descriptor->shape->getPointsOnLine(kinematicState, pointOnLine, lineAngle);
+	}
+	[[nodiscard]] std::vector<glm::vec2> getPointsOnCircle(glm::vec2 circleCentre, float circleRadius) const {
+		return descriptor->shape->getPointsOnCircle(kinematicState, circleCentre, circleRadius);
+	}
 
 	[[nodiscard]] const ObstacleKinematicState* getKinematicState() const { return &kinematicState; }
 
@@ -106,7 +108,9 @@ public:
 	[[nodiscard]] const Mesh<ObjectVertex>* getOutlineMesh(float uiToWorldScale);
 	[[nodiscard]] const Mesh<ObjectVertex>* getDomainMesh(float uiToWorldScale);
 
-	[[nodiscard]] glm::vec2 getDomainPosition() const { return descriptor->getDomainPosition(worldToPlanar(kinematicState.getPosition())); }
+	[[nodiscard]] glm::vec2 getDomainPosition() const {
+		return descriptor->getDomainPosition(worldToPlanar(kinematicState.getPosition()));
+	}
 
 	ObstacleDescriptor* descriptor;
 

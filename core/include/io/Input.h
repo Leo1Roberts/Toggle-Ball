@@ -4,18 +4,13 @@
 struct PointerEvent;
 
 
-enum class KeyAction {
-	Down,
-	Repeat,
-	Up,
-	Unknown
-};
+enum class KeyAction { Down, Repeat, Up, Unknown };
 
 enum class PointerAction {
 	Down,
 	Move,
 	Up,
-    Leave,
+	Leave,
 
 	Scroll,
 
@@ -26,12 +21,7 @@ enum class PointerAction {
 
 	Unknown
 };
-enum class PointerButton {
-	Primary,
-	Secondary,
-	Tertiary,
-	Unknown
-};
+enum class PointerButton { Primary, Secondary, Tertiary, Unknown };
 
 
 #endif // INPUT_STATE_H

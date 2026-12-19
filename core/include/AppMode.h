@@ -9,13 +9,18 @@ public:
 	~AppMode() override = default;
 
 	virtual void tick(microseconds dt) {
-		if (activeScreen) { activeScreen->update(dt); activeScreen->render(); }
+		if (activeScreen) {
+			activeScreen->update(dt);
+			activeScreen->render();
+		}
 	}
 	virtual void resize(int windowWidth, int windowHeight, float windowDPI) {
-		if (activeScreen) activeScreen->resize(windowWidth, windowHeight, windowDPI);
+		if (activeScreen)
+			activeScreen->resize(windowWidth, windowHeight, windowDPI);
 	}
 	virtual void processEvent(const Event& event) {
-		if (activeScreen) activeScreen->processEvent(event);
+		if (activeScreen)
+			activeScreen->processEvent(event);
 	}
 	virtual bool requestQuit() { return true; }
 

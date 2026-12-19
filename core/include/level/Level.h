@@ -8,7 +8,9 @@
 
 struct LevelDescriptor {
 	LevelDescriptor() :
-		ballDescriptor(std::make_unique<BallDescriptor>(BallType::Basketball, glm::vec2(arenaWidth / 2.f, arenaHeight / 2.f))) {}
+		ballDescriptor(
+				std::make_unique<BallDescriptor>(
+						BallType::Basketball, glm::vec2(arenaWidth / 2.f, arenaHeight / 2.f))) {}
 
 	LevelDescriptor(const LevelDescriptor& other);
 	LevelDescriptor& operator=(const LevelDescriptor& other);
@@ -22,9 +24,7 @@ struct LevelDescriptor {
 		level->name = name;
 		return level;
 	}
-	[[nodiscard]] bool save() const {
-		return AssetManager::saveTextFile("levels/" + name + ".lvl", serialize());
-	}
+	[[nodiscard]] bool save() const { return AssetManager::saveTextFile("levels/" + name + ".lvl", serialize()); }
 
 	void scale();
 

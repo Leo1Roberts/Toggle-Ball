@@ -17,9 +17,7 @@ class ObstacleKinematicState {
 public:
 	ObstacleKinematicState() = default;
 	ObstacleKinematicState(glm::vec3 position, float angle, glm::vec3 velocity, float angularSpeed) :
-		position(position),
-		velocity(velocity),
-		angularSpeed(angularSpeed) {
+		position(position), velocity(velocity), angularSpeed(angularSpeed) {
 		setAngle(angle);
 	}
 

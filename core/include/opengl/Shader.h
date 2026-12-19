@@ -50,6 +50,6 @@ namespace Shaders {
 	extern std::unique_ptr<Shader> text;
 
 	void load();
-}
+} // namespace Shaders
 
 #endif // SHADER_H

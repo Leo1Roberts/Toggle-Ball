@@ -11,7 +11,8 @@ std::vector<BindingHint> ScaleOperation::getBindingHints() const {
 }
 
 bool ScaleOperation::updateUI() {
-	if (!PivotOperation::updateUI()) return false;
+	if (!PivotOperation::updateUI())
+		return false;
 
 	std::string dimensionString;
 	switch (dimension) {
@@ -35,9 +36,9 @@ bool ScaleOperation::updateUI() {
 std::optional<Cursor> ScaleOperation::queryCursor() const {
 	auto diff = Camera::planarToScreenDirection(pointerPlanarPosition - pivot);
 	return Cursor{
-		.style = Cursor::Style::DynamicResize,
-		.dynamic = true,
-		.angle = std::atan2(diff.y, diff.x) + glm::half_pi<float>(),
+			.style = Cursor::Style::DynamicResize,
+			.dynamic = true,
+			.angle = std::atan2(diff.y, diff.x) + glm::half_pi<float>(),
 	};
 }
 
@@ -93,15 +94,16 @@ void ScaleOperation::applyOperation() {
 	}
 
 	if (ball->isSelected())
-		ball->scaleBy(scale, pivot, ctx.quickSettings.transform.individually,
-			ctx.scene.getCurrentNode()->level.ballDescriptor.get());
+		ball->scaleBy(
+				scale, pivot, ctx.quickSettings.transform.individually,
+				ctx.scene.getCurrentNode()->level.ballDescriptor.get());
 
 	for (int i = 0; i < obstacles.size(); i++) {
 		auto& obstacle = obstacles[i];
 		if (obstacle.isSelected()) {
-			obstacle.scaleBy(scale, pivot, ctx.quickSettings.transform.individually,
-				affectMinorRadius, affectMajorRadius,
-				ctx.scene.getCurrentNode()->level.obstacleDescriptors[i].get());
+			obstacle.scaleBy(
+					scale, pivot, ctx.quickSettings.transform.individually, affectMinorRadius, affectMajorRadius,
+					ctx.scene.getCurrentNode()->level.obstacleDescriptors[i].get());
 
 			obstacle.initKinematicState();
 			if (affectMinorRadius || affectMajorRadius)

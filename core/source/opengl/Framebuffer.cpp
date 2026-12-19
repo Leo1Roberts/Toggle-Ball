@@ -30,7 +30,8 @@ void Framebuffer::invalidate() {
 
 		glGenRenderbuffers(1, newDepthAttachment.ptr());
 		glBindRenderbuffer(GL_RENDERBUFFER, newDepthAttachment);
-		glRenderbufferStorageMultisample(GL_RENDERBUFFER, config.samples, GL_DEPTH24_STENCIL8, config.width, config.height);
+		glRenderbufferStorageMultisample(
+				GL_RENDERBUFFER, config.samples, GL_DEPTH24_STENCIL8, config.width, config.height);
 		glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, newDepthAttachment);
 
 		if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
@@ -60,9 +61,8 @@ void Framebuffer::resolve() const {
 		glBindFramebuffer(GL_READ_FRAMEBUFFER, msaaFBO);
 		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, resolveFBO);
 
-		glBlitFramebuffer(0, 0, config.width, config.height,
-		                  0, 0, config.width, config.height,
-		                  GL_COLOR_BUFFER_BIT, GL_NEAREST);
+		glBlitFramebuffer(
+				0, 0, config.width, config.height, 0, 0, config.width, config.height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}

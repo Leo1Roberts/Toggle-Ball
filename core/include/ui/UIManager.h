@@ -14,9 +14,8 @@
 class UIManager : public ICursorProvider {
 public:
 	UIManager() {
-		rootNode.setChangeFocusCallback([this](UINode* newFocus, bool cancel) {
-			return changeFocus(newFocus, cancel);
-		});
+		rootNode.setChangeFocusCallback(
+				[this](UINode* newFocus, bool cancel) { return changeFocus(newFocus, cancel); });
 	}
 
 	void resize(int screenWidth, int screenHeight, float screenDPIScale);
@@ -31,10 +30,14 @@ public:
 	void submitText(const UIText* text);
 	void render();
 
-	template <typename T>
-	T* addNode(std::unique_ptr<T> node) { return rootNode.addChild(std::move(node)); }
-	template <typename T, typename... Args>
-	T* addNode(Args&&... args) { return rootNode.addChild<T>(std::forward<Args>(args)...); }
+	template<typename T>
+	T* addNode(std::unique_ptr<T> node) {
+		return rootNode.addChild(std::move(node));
+	}
+	template<typename T, typename... Args>
+	T* addNode(Args&&... args) {
+		return rootNode.addChild<T>(std::forward<Args>(args)...);
+	}
 
 	void removeAllChildrenOfNode(UINode* node);
 	void removeNode(UINode* node);
@@ -52,7 +55,9 @@ private:
 	std::vector<UINode*> overlays;
 	void drawNodeRecursive(UINode* node, bool drawingOverlays);
 
-	[[nodiscard]] glm::vec2 screenToLogicalPosition(glm::vec2 screenPosition) const { return screenPosition / getScale(); }
+	[[nodiscard]] glm::vec2 screenToLogicalPosition(glm::vec2 screenPosition) const {
+		return screenPosition / getScale();
+	}
 
 	void setRenderer(IUIRenderer* newRenderer);
 

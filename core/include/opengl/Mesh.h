@@ -16,12 +16,13 @@ struct ObjectVertex {
 	col color;
 
 	ObjectVertex() = default;
-	ObjectVertex(glm::vec3 position, glm::vec2 uv, glm::vec3 normal, col color = Color::White) : position(position), uv(uv), normal(normal), color(color) {}
+	ObjectVertex(glm::vec3 position, glm::vec2 uv, glm::vec3 normal, col color = Color::White) :
+		position(position), uv(uv), normal(normal), color(color) {}
 
 	static void setupLayout();
 };
 
-template <typename TVertex>
+template<typename TVertex>
 class Mesh {
 public:
 	explicit Mesh(GLenum usage) : usage(usage) {
@@ -39,7 +40,9 @@ public:
 	}
 
 	Mesh(const std::vector<TVertex>& vertices, const std::vector<Index>& indices, GLenum usage = GL_STATIC_DRAW) :
-	    Mesh(usage) { setData(vertices, indices); }
+		Mesh(usage) {
+		setData(vertices, indices);
+	}
 
 	explicit Mesh(const std::string& path, col color = Color::White);
 
@@ -50,7 +53,9 @@ public:
 		glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(TVertex), vertices.data(), usage);
 
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-		glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(indices.size() * sizeof(Index)), indices.data(), usage);
+		glBufferData(
+				GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(indices.size() * sizeof(Index)), indices.data(),
+				usage);
 	}
 
 	void draw() const {
@@ -68,7 +73,7 @@ private:
 	GLenum usage; // GL_STATIC_DRAW or GL_DYNAMIC_DRAW
 };
 
-template <>
+template<>
 Mesh<ObjectVertex>::Mesh(const std::string& path, col color);
 
 namespace Meshes {
@@ -76,6 +81,6 @@ namespace Meshes {
 	extern std::unique_ptr<Mesh<ObjectVertex>> plane;
 
 	void load();
-}
+} // namespace Meshes
 
 #endif // MESH_H

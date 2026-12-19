@@ -30,7 +30,7 @@ namespace Settings {
 	extern ColorPreferences Colors;
 
 	void load();
-}
+} // namespace Settings
 
 
 #endif // SETTINGS_H

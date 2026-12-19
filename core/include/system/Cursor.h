@@ -19,7 +19,16 @@ struct CursorVertex {
 
 
 struct Cursor {
-	enum class Style : int { Invisible, Arrow, PointingHand, Text, HorizontalResize, VerticalResize, DynamicResize, COUNT };
+	enum class Style : int {
+		Invisible,
+		Arrow,
+		PointingHand,
+		Text,
+		HorizontalResize,
+		VerticalResize,
+		DynamicResize,
+		COUNT
+	};
 
 	Style style = Style::Arrow;
 	bool dynamic = false;
@@ -28,16 +37,14 @@ struct Cursor {
 
 	bool operator==(const Cursor& other) const {
 		return style == other.style && dynamic == other.dynamic &&
-			(!dynamic || (captured == other.captured && angle == other.angle));
+			   (!dynamic || (captured == other.captured && angle == other.angle));
 	}
 
 	static void loadTextures();
 
 	void drawDynamic(float size, glm::vec2 pos, glm::vec2 screenSize) const;
 
-	[[nodiscard]] Texture* getTexture() const {
-		return textures[(int)style].get();
-	}
+	[[nodiscard]] Texture* getTexture() const { return textures[(int)style].get(); }
 
 private:
 	static std::unique_ptr<Texture> textures[];

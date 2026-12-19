@@ -22,11 +22,12 @@ GameWorld::GameWorld(const LevelDescriptor& levelDescriptor) : ball(level.ballDe
 
 	arenaBounds[0] = {{0, 1, 0}, {0, -level.arenaWidth * 0.5f, 0}}; // Left
 	arenaBounds[1] = {{0, -1, 0}, {0, level.arenaWidth * 0.5f, 0}}; // Right
-	arenaBounds[2] = {{0, 0, -1}, {0, 0, level.arenaHeight}};       // Top
-	arenaBounds[3] = {{0, 0, 1}, {0, 0, 0}};                        // Bottom
+	arenaBounds[2] = {{0, 0, -1}, {0, 0, level.arenaHeight}}; // Top
+	arenaBounds[3] = {{0, 0, 1}, {0, 0, 0}}; // Bottom
 
 	ball = GameBall(level.ballDescriptor.get());
-	obstacles.append_range(level.obstacleDescriptors | std::views::transform([](const auto& d) { return GameObstacle(d.get()); }));
+	obstacles.append_range(
+			level.obstacleDescriptors | std::views::transform([](const auto& d) { return GameObstacle(d.get()); }));
 
 	camera.reset(level.arenaWidth, level.arenaHeight);
 
@@ -69,16 +70,10 @@ bool GameWorld::processEvent(const Event& event) {
 }
 
 
-void GameWorld::update(microseconds dt) {
-	updatePhysics(dt);
-}
+void GameWorld::update(microseconds dt) { updatePhysics(dt); }
 
 
-constexpr glm::mat3 backgroundRotation = {
-	0, 0, -1,
-	0, 1, 0,
-	1, 0, 0
-};
+constexpr glm::mat3 backgroundRotation = {0, 0, -1, 0, 1, 0, 1, 0, 0};
 
 void GameWorld::render() const {
 	Shaders::object->use();
@@ -93,15 +88,13 @@ void GameWorld::render() const {
 #if defined(PLATFORM_DESKTOP)
 	glEnable(GL_FRAMEBUFFER_SRGB);
 #endif
-	drawObject(Meshes::plane.get(), Textures::white.get(),
-			   {-1.f, 0, level.arenaHeight / 2.f},
-			   backgroundRotation,
-			   {level.arenaHeight, level.arenaWidth, 1});
+	drawObject(
+			Meshes::plane.get(), Textures::white.get(), {-1.f, 0, level.arenaHeight / 2.f}, backgroundRotation,
+			{level.arenaHeight, level.arenaWidth, 1});
 
-	drawObject(Meshes::ball.get(), ball.getTexture(),
-			   ball.getKinematicState()->position,
-			   ball.getKinematicState()->rotation,
-			   glm::vec3(ball.getProperties().radius));
+	drawObject(
+			Meshes::ball.get(), ball.getTexture(), ball.getKinematicState()->position,
+			ball.getKinematicState()->rotation, glm::vec3(ball.getProperties().radius));
 
 #if defined(PLATFORM_DESKTOP)
 	glEnable(GL_SAMPLE_SHADING);
@@ -109,9 +102,9 @@ void GameWorld::render() const {
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_LESS);
 	for (const auto& obstacle: obstacles)
-		drawObject(obstacle.getMesh(), Textures::white.get(),
-				   obstacle.getKinematicState()->getPosition(),
-				   obstacle.getKinematicState()->getRotation());
+		drawObject(
+				obstacle.getMesh(), Textures::white.get(), obstacle.getKinematicState()->getPosition(),
+				obstacle.getKinematicState()->getRotation());
 	glDisable(GL_DEPTH_TEST);
 #if defined(PLATFORM_DESKTOP)
 	glDisable(GL_FRAMEBUFFER_SRGB);
@@ -121,8 +114,9 @@ void GameWorld::render() const {
 
 
 void GameWorld::resize(float screenWidth, float screenHeight) {
-	camera.update(screenWidth, screenHeight, level.arenaWidth, level.arenaHeight, Rectangle{
-		.position = {0.f, 0.f}, .size = {screenWidth, screenHeight}});
+	camera.update(
+			screenWidth, screenHeight, level.arenaWidth, level.arenaHeight,
+			Rectangle{.position = {0.f, 0.f}, .size = {screenWidth, screenHeight}});
 }
 
 
@@ -156,7 +150,9 @@ void GameWorld::updatePhysics(microseconds dt) {
 }
 
 
-void GameWorld::drawObject(const Mesh<ObjectVertex>* model, const Texture* texture, glm::vec3 position, const glm::mat3& rotation, glm::vec3 scale) const {
+void GameWorld::drawObject(
+		const Mesh<ObjectVertex>* model, const Texture* texture, glm::vec3 position, const glm::mat3& rotation,
+		glm::vec3 scale) const {
 	auto worldMatrix = buildScaledWorldMatrix(rotation, position, scale);
 
 	auto bodyToView = camera.getViewMatrix() * worldMatrix;

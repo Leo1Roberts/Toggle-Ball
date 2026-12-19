@@ -43,7 +43,7 @@ namespace Fonts {
 			Bahnschrift = std::make_unique<Typeface>("Bahnschrift");
 			CourierNew = std::make_unique<Typeface>("Courier New");
 		}
-	}
+	} // namespace Typefaces
 
 	std::unique_ptr<Font> Bahnschrift;
 	std::unique_ptr<Font> CourierNew;
@@ -56,9 +56,12 @@ namespace Fonts {
 
 	const Font* get(FontId id) {
 		switch (id) {
-		case FontId::Bahnschrift:	return Bahnschrift.get();
-	    case FontId::CourierNew:	return CourierNew.get();
-		default:					return nullptr;
+		case FontId::Bahnschrift:
+			return Bahnschrift.get();
+		case FontId::CourierNew:
+			return CourierNew.get();
+		default:
+			return nullptr;
 		}
 	}
-}
+} // namespace Fonts

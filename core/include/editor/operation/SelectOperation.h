@@ -10,8 +10,9 @@ enum class SelectionMode { Replace, Add, Subtract };
 
 class SelectOperation : public Operation {
 public:
-	SelectOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, bool instant = false)
-		: Operation(ctx, trigger, initialPlanarPosition), box(initialPlanarPosition), instant(instant) {}
+	SelectOperation(
+			const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, bool instant = false) :
+		Operation(ctx, trigger, initialPlanarPosition), box(initialPlanarPosition), instant(instant) {}
 
 	[[nodiscard]] std::vector<BindingHint> getBindingHints() const override;
 	void addGizmos(GizmoRenderer& gizmoRenderer) const final;

@@ -47,8 +47,9 @@ public:
 	const TriggerType trigger;
 
 protected:
-	Operation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition)
-		: trigger(trigger), ctx(ctx), initialPlanarPosition(initialPlanarPosition), pointerPlanarPosition(initialPlanarPosition) {}
+	Operation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition) :
+		trigger(trigger), ctx(ctx), initialPlanarPosition(initialPlanarPosition),
+		pointerPlanarPosition(initialPlanarPosition) {}
 	Operation(const Operation&) = default;
 
 	[[nodiscard]] virtual OperationResponse doProcessEvent(const Event& event) = 0;

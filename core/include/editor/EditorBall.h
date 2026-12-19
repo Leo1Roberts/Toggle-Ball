@@ -11,8 +11,7 @@ public:
 	EditorBall() = default;
 
 	explicit EditorBall(BallDescriptor* descriptor) :
-		descriptor(descriptor),
-		texture(getBallTexture(descriptor->type)) {}
+		descriptor(descriptor), texture(getBallTexture(descriptor->type)) {}
 
 	~EditorBall() = default;
 
@@ -38,10 +37,12 @@ public:
 		descriptor->initialPosition = base->initialPosition + vector;
 	}
 	void rotateBy(glm::mat2 rotationMatrix, glm::vec2 pivot, bool individual, const BallDescriptor* base) const {
-		descriptor->initialPosition = individual ? base->initialPosition : pivot + rotationMatrix * (base->initialPosition - pivot);
+		descriptor->initialPosition =
+				individual ? base->initialPosition : pivot + rotationMatrix * (base->initialPosition - pivot);
 	}
 	void scaleBy(float factor, glm::vec2 pivot, bool individual, const BallDescriptor* base) const {
-		descriptor->initialPosition = individual ? base->initialPosition : pivot + factor * (base->initialPosition - pivot);
+		descriptor->initialPosition =
+				individual ? base->initialPosition : pivot + factor * (base->initialPosition - pivot);
 	}
 
 	[[nodiscard]] const Texture* getTexture() const { return texture; }

@@ -4,15 +4,13 @@
 
 #include <format>
 
-FPSOverlay::FPSOverlay()
-	: UIText("--- fps") {
+FPSOverlay::FPSOverlay() : UIText("--- fps") {
 	textStyle = {
-		.font = FontId::CourierNew,
-		.fontSize = 20.f,
-		.color = {0, 255, 128, 255},
-		.alignHorizontal = TextAlignHorizontal::Left,
-		.alignVertical = TextAlignVertical::Top
-	};
+			.font = FontId::CourierNew,
+			.fontSize = 20.f,
+			.color = {0, 255, 128, 255},
+			.alignHorizontal = TextAlignHorizontal::Left,
+			.alignVertical = TextAlignVertical::Top};
 }
 
 

@@ -40,9 +40,7 @@ private:
 	glm::mat4 viewMatrix{}, projectionMatrix{};
 
 	struct {
-		float
-		screenWidth{}, screenHeight{},
-		arenaWidth{}, arenaHeight{};
+		float screenWidth{}, screenHeight{}, arenaWidth{}, arenaHeight{};
 		Rectangle viewport;
 	} cache;
 

@@ -47,8 +47,7 @@ std::string SegmentSpec::serializeData() const {
 
 	return ss.str();
 }
-SegmentSpec::SegmentSpec(float minorRadius, const std::string& data) :
-    AbstractShapeSpec(minorRadius) {
+SegmentSpec::SegmentSpec(float minorRadius, const std::string& data) : AbstractShapeSpec(minorRadius) {
 	std::istringstream ss(data);
 
 	char c;
@@ -67,8 +66,7 @@ std::string ArcSpec::serializeData() const {
 
 	return ss.str();
 }
-ArcSpec::ArcSpec(float minorRadius, const std::string& data) :
-    AbstractShapeSpec(minorRadius) {
+ArcSpec::ArcSpec(float minorRadius, const std::string& data) : AbstractShapeSpec(minorRadius) {
 	std::istringstream ss(data);
 
 	char c;
@@ -155,10 +153,16 @@ void SegmentSpec::buildObstacleMesh(std::vector<ObjectVertex>& vs, std::vector<I
 		float yrv = y * (minorRadius - getBevel());
 		float xrh = x * minorRadius;
 		float yrh = y * minorRadius;
-		vs.emplace_back(glm::vec3(getHalfDepth(), getRightCap() + glm::vec2(xrv, yrv)), glm::vec2(), glm::vec3(1, 0, 0), color);
-		vs.emplace_back(glm::vec3(getHalfDepth() - getBevel(), getRightCap() + glm::vec2(xrh, yrh)), glm::vec2(), glm::vec3(0, x, y), color);
-		vs.emplace_back(glm::vec3(getHalfDepth(), getLeftCap() + glm::vec2(-xrv, yrv)), glm::vec2(), glm::vec3(1, 0, 0), color);
-		vs.emplace_back(glm::vec3(getHalfDepth() - getBevel(), getLeftCap() + glm::vec2(-xrh, yrh)), glm::vec2(), glm::vec3(0, -x, y), color);
+		vs.emplace_back(
+				glm::vec3(getHalfDepth(), getRightCap() + glm::vec2(xrv, yrv)), glm::vec2(), glm::vec3(1, 0, 0), color);
+		vs.emplace_back(
+				glm::vec3(getHalfDepth() - getBevel(), getRightCap() + glm::vec2(xrh, yrh)), glm::vec2(),
+				glm::vec3(0, x, y), color);
+		vs.emplace_back(
+				glm::vec3(getHalfDepth(), getLeftCap() + glm::vec2(-xrv, yrv)), glm::vec2(), glm::vec3(1, 0, 0), color);
+		vs.emplace_back(
+				glm::vec3(getHalfDepth() - getBevel(), getLeftCap() + glm::vec2(-xrh, yrh)), glm::vec2(),
+				glm::vec3(0, -x, y), color);
 	}
 	for (int i = 2; i < 2 + SECTORS_PER_SEMICIRCLE * 4; i += 4) {
 		// Semicircles
@@ -228,10 +232,16 @@ void ArcSpec::buildObstacleMesh(std::vector<ObjectVertex>& vs, std::vector<Index
 		float yrv = y * (minorRadius - getBevel());
 		float xrh = x * minorRadius;
 		float yrh = y * minorRadius;
-		vs.emplace_back(glm::vec3(getHalfDepth(), getRightCap() + glm::vec2(xrv, yrv)), glm::vec2(), glm::vec3(1, 0, 0), color);
-		vs.emplace_back(glm::vec3(getHalfDepth() - getBevel(), getRightCap() + glm::vec2(xrh, yrh)), glm::vec2(), glm::vec3(0, x, y), color);
-		vs.emplace_back(glm::vec3(getHalfDepth(), getLeftCap() + glm::vec2(-xrv, yrv)), glm::vec2(), glm::vec3(1, 0, 0), color);
-		vs.emplace_back(glm::vec3(getHalfDepth() - getBevel(), getLeftCap() + glm::vec2(-xrh, yrh)), glm::vec2(), glm::vec3(0, -x, y), color);
+		vs.emplace_back(
+				glm::vec3(getHalfDepth(), getRightCap() + glm::vec2(xrv, yrv)), glm::vec2(), glm::vec3(1, 0, 0), color);
+		vs.emplace_back(
+				glm::vec3(getHalfDepth() - getBevel(), getRightCap() + glm::vec2(xrh, yrh)), glm::vec2(),
+				glm::vec3(0, x, y), color);
+		vs.emplace_back(
+				glm::vec3(getHalfDepth(), getLeftCap() + glm::vec2(-xrv, yrv)), glm::vec2(), glm::vec3(1, 0, 0), color);
+		vs.emplace_back(
+				glm::vec3(getHalfDepth() - getBevel(), getLeftCap() + glm::vec2(-xrh, yrh)), glm::vec2(),
+				glm::vec3(0, -x, y), color);
 	}
 	for (int i = 2; i < 2 + SECTORS_PER_SEMICIRCLE * 4; i += 4) {
 		// Semicircles
@@ -276,11 +286,13 @@ void ArcSpec::buildObstacleMesh(std::vector<ObjectVertex>& vs, std::vector<Index
 			float xrih = x * (getArcRadius() - minorRadius);
 			float yrih = y * (getArcRadius() - minorRadius);
 			vs.emplace_back(glm::vec3(getHalfDepth(), xriv, yriv), glm::vec2(), glm::vec3(1, 0, 0), color);
-			vs.emplace_back(glm::vec3(getHalfDepth() - getBevel(), xrih, yrih), glm::vec2(), glm::vec3(0, -x, -y), color);
+			vs.emplace_back(
+					glm::vec3(getHalfDepth() - getBevel(), xrih, yrih), glm::vec2(), glm::vec3(0, -x, -y), color);
 			vs.emplace_back(glm::vec3(getHalfDepth(), xrov, yrov), glm::vec2(), glm::vec3(1, 0, 0), color);
 			vs.emplace_back(glm::vec3(getHalfDepth() - getBevel(), xroh, yroh), glm::vec2(), glm::vec3(0, x, y), color);
 		}
-		for (int i = 2 + 4 * (SECTORS_PER_SEMICIRCLE + 1); i < 2 + 4 * (SECTORS_PER_SEMICIRCLE + 1) + NUM_SECTORS * 4; i += 4) {
+		for (int i = 2 + 4 * (SECTORS_PER_SEMICIRCLE + 1); i < 2 + 4 * (SECTORS_PER_SEMICIRCLE + 1) + NUM_SECTORS * 4;
+			 i += 4) {
 			// Front
 			is.push_back(i + 0);
 			is.push_back(i + 4);
@@ -389,7 +401,8 @@ void ArcSpec::buildShadowMesh(std::vector<ObjectVertex>& vs, std::vector<Index>&
 			vs.emplace_back(planarToWorld({xrih, yrih}), glm::vec2(), glm::vec3());
 			vs.emplace_back(planarToWorld({xroh, yroh}), glm::vec2(), glm::vec3());
 		}
-		for (int i = 2 + 2 * (SECTORS_PER_SEMICIRCLE + 1); i < 2 + 2 * (SECTORS_PER_SEMICIRCLE + 1) + NUM_SECTORS * 2; i += 2) {
+		for (int i = 2 + 2 * (SECTORS_PER_SEMICIRCLE + 1); i < 2 + 2 * (SECTORS_PER_SEMICIRCLE + 1) + NUM_SECTORS * 2;
+			 i += 2) {
 			// Front
 			is.push_back(i + 0);
 			is.push_back(i + 2);
@@ -537,7 +550,8 @@ void ArcSpec::buildOutlineMesh(std::vector<ObjectVertex>& vs, std::vector<Index>
 }
 
 
-void AbstractShapeSpec::scaleBy(float factor, bool affectMinorRadius, bool affectMajorRadius, const AbstractShapeSpec* base) {
+void AbstractShapeSpec::scaleBy(
+		float factor, bool affectMinorRadius, bool affectMajorRadius, const AbstractShapeSpec* base) {
 	minorRadius = base->minorRadius * (affectMinorRadius ? factor : 1.f);
 	scaleMajorRadiusBy(affectMajorRadius ? factor : 1.f, base);
 }
@@ -556,8 +570,10 @@ void ArcSpec::scaleMajorRadiusBy(float factor, const AbstractShapeSpec* base) {
 
 bool AbstractShapeSpec::isInSelectBox(const ObstacleKinematicState& s, SelectBox box) const {
 	// Check if caps are in the box
-	const glm::vec2 leftCapPlanarPosition = worldToPlanar(s.getPosition() + s.getRotation() * planarToWorld(getLeftCap()));
-	const glm::vec2 rightCapPlanarPosition = worldToPlanar(s.getPosition() + s.getRotation() * planarToWorld(getRightCap()));
+	const glm::vec2 leftCapPlanarPosition =
+			worldToPlanar(s.getPosition() + s.getRotation() * planarToWorld(getLeftCap()));
+	const glm::vec2 rightCapPlanarPosition =
+			worldToPlanar(s.getPosition() + s.getRotation() * planarToWorld(getRightCap()));
 	if (box.touchesCircle(leftCapPlanarPosition, minorRadius) || box.touchesCircle(rightCapPlanarPosition, minorRadius))
 		return true;
 
@@ -567,148 +583,160 @@ bool AbstractShapeSpec::isInSelectBox(const ObstacleKinematicState& s, SelectBox
 
 // Helper: Checks if a 2D line segment P0->P1 intersects an AABB (SelectBox) using Liang-Barsky clipping. [AI GENERATED]
 static bool segmentIntersectsBox(glm::vec2 p0, glm::vec2 p1, SelectBox box) {
-    float tmin = 0.f;
-    float tmax = 1.f;
+	float tmin = 0.f;
+	float tmax = 1.f;
 
-    // Check X axis (box.left to box.right)
-    float dx = p1.x - p0.x;
-    if (std::abs(dx) == 0.f) {
-        if (p0.x < box.left || p0.x > box.right) return false;
-    } else {
-        float invD = 1.f / dx;
-        float t1 = (box.left - p0.x) * invD;
-        float t2 = (box.right - p0.x) * invD;
-        tmin = std::max(tmin, std::min(t1, t2));
-        tmax = std::min(tmax, std::max(t1, t2));
-    }
+	// Check X axis (box.left to box.right)
+	float dx = p1.x - p0.x;
+	if (std::abs(dx) == 0.f) {
+		if (p0.x < box.left || p0.x > box.right)
+			return false;
+	} else {
+		float invD = 1.f / dx;
+		float t1 = (box.left - p0.x) * invD;
+		float t2 = (box.right - p0.x) * invD;
+		tmin = std::max(tmin, std::min(t1, t2));
+		tmax = std::min(tmax, std::max(t1, t2));
+	}
 
-    // Check Y axis (box.bottom to box.top)
-    float dy = p1.y - p0.y;
-    if (std::abs(dy) == 0.f) {
-        if (p0.y < box.bottom || p0.y > box.top) return false;
-    } else {
-        float invD = 1.f / dy;
-        float t1 = (box.bottom - p0.y) * invD;
-        float t2 = (box.top - p0.y) * invD;
-        tmin = std::max(tmin, std::min(t1, t2));
-        tmax = std::min(tmax, std::max(t1, t2));
-    }
+	// Check Y axis (box.bottom to box.top)
+	float dy = p1.y - p0.y;
+	if (std::abs(dy) == 0.f) {
+		if (p0.y < box.bottom || p0.y > box.top)
+			return false;
+	} else {
+		float invD = 1.f / dy;
+		float t1 = (box.bottom - p0.y) * invD;
+		float t2 = (box.top - p0.y) * invD;
+		tmin = std::max(tmin, std::min(t1, t2));
+		tmax = std::min(tmax, std::max(t1, t2));
+	}
 
-    return tmin <= tmax;
+	return tmin <= tmax;
 }
 
 // Helper: Checks if an angle difference falls within the arc's angular range [-halfArc, halfArc]. [AI GENERATED]
 static bool angleIsInArc(glm::vec2 diff, float centreAngle, float halfArcAngle, bool fullCircle) {
-    if (fullCircle) return true;
-    float angle = std::atan2(diff.y, diff.x);
-    float delta = std::atan2(std::sin(angle - centreAngle), std::cos(angle - centreAngle));
-    return std::abs(delta) <= halfArcAngle;
+	if (fullCircle)
+		return true;
+	float angle = std::atan2(diff.y, diff.x);
+	float delta = std::atan2(std::sin(angle - centreAngle), std::cos(angle - centreAngle));
+	return std::abs(delta) <= halfArcAngle;
 }
 
 // Helper: Checks if a circular arc intersects an AABB (SelectBox). [AI GENERATED]
-static bool arcIntersectsBox(glm::vec2 centre, float r, float centreAngle, float halfArcAngle, bool fullCircle, SelectBox box) {
-    auto isPointInBox = [](glm::vec2 p, SelectBox b) {
-        return p.x >= b.left && p.x <= b.right && p.y >= b.bottom && p.y <= b.top;
-    };
+static bool
+arcIntersectsBox(glm::vec2 centre, float r, float centreAngle, float halfArcAngle, bool fullCircle, SelectBox box) {
+	auto isPointInBox = [](glm::vec2 p, SelectBox b) {
+		return p.x >= b.left && p.x <= b.right && p.y >= b.bottom && p.y <= b.top;
+	};
 
-    // Check arc endpoints (or a sample point for a full circle)
-    if (fullCircle) {
-        if (isPointInBox(centre + glm::vec2(r, 0.f), box)) return true;
-    } else {
-        glm::vec2 e1 = centre + r * glm::vec2(std::cos(centreAngle - halfArcAngle), std::sin(centreAngle - halfArcAngle));
-        glm::vec2 e2 = centre + r * glm::vec2(std::cos(centreAngle + halfArcAngle), std::sin(centreAngle + halfArcAngle));
-        if (isPointInBox(e1, box) || isPointInBox(e2, box)) return true;
-    }
+	// Check arc endpoints (or a sample point for a full circle)
+	if (fullCircle) {
+		if (isPointInBox(centre + glm::vec2(r, 0.f), box))
+			return true;
+	} else {
+		glm::vec2 e1 =
+				centre + r * glm::vec2(std::cos(centreAngle - halfArcAngle), std::sin(centreAngle - halfArcAngle));
+		glm::vec2 e2 =
+				centre + r * glm::vec2(std::cos(centreAngle + halfArcAngle), std::sin(centreAngle + halfArcAngle));
+		if (isPointInBox(e1, box) || isPointInBox(e2, box))
+			return true;
+	}
 
-    // Check vertical box sides (X = side, Y in [bottom, top])
-    float rSq = r * r;
-    for (float xSide : {box.left, box.right}) {
-        float dx = xSide - centre.x;
-        float distSq = dx * dx;
-        if (distSq <= rSq) {
-            float dy = std::sqrt(rSq - distSq);
-            for (float y : {centre.y + dy, centre.y - dy})
-                if (y >= box.bottom && y <= box.top &&
-                	angleIsInArc(glm::vec2(xSide, y) - centre, centreAngle, halfArcAngle, fullCircle))
-                    return true;
-        }
-    }
+	// Check vertical box sides (X = side, Y in [bottom, top])
+	float rSq = r * r;
+	for (float xSide: {box.left, box.right}) {
+		float dx = xSide - centre.x;
+		float distSq = dx * dx;
+		if (distSq <= rSq) {
+			float dy = std::sqrt(rSq - distSq);
+			for (float y: {centre.y + dy, centre.y - dy})
+				if (y >= box.bottom && y <= box.top &&
+					angleIsInArc(glm::vec2(xSide, y) - centre, centreAngle, halfArcAngle, fullCircle))
+					return true;
+		}
+	}
 
-    // Check horizontal box sides (Y = side, X in [left, right])
-    for (float ySide : {box.bottom, box.top}) {
-        float dy = ySide - centre.y;
-        float distSq = dy * dy;
-        if (distSq <= rSq) {
-            float dx = std::sqrt(rSq - distSq);
-            for (float x : {centre.x + dx, centre.x - dx})
-                if (x >= box.left && x <= box.right &&
-                	angleIsInArc(glm::vec2(x, ySide) - centre, centreAngle, halfArcAngle, fullCircle))
-                    return true;
-        }
-    }
+	// Check horizontal box sides (Y = side, X in [left, right])
+	for (float ySide: {box.bottom, box.top}) {
+		float dy = ySide - centre.y;
+		float distSq = dy * dy;
+		if (distSq <= rSq) {
+			float dx = std::sqrt(rSq - distSq);
+			for (float x: {centre.x + dx, centre.x - dx})
+				if (x >= box.left && x <= box.right &&
+					angleIsInArc(glm::vec2(x, ySide) - centre, centreAngle, halfArcAngle, fullCircle))
+					return true;
+		}
+	}
 
-    return false;
+	return false;
 }
 
 
 bool SegmentSpec::midsectionIsInSelectBox(const ObstacleKinematicState& s, SelectBox box) const {
-    glm::vec2 leftCapPos = worldToPlanar(s.getPosition() + s.getRotation() * planarToWorld(getLeftCap()));
+	glm::vec2 leftCapPos = worldToPlanar(s.getPosition() + s.getRotation() * planarToWorld(getLeftCap()));
 	glm::vec2 rightCapPos = worldToPlanar(s.getPosition() + s.getRotation() * planarToWorld(getRightCap()));
 
 	glm::vec2 leftToRight = rightCapPos - leftCapPos;
 	float lengthSq = length2(leftToRight);
-	if (lengthSq == 0.f) return false;
+	if (lengthSq == 0.f)
+		return false;
 
-    glm::vec2 upOffset = worldToPlanar(s.getRotation() * planarToWorld({0.f, minorRadius}));
+	glm::vec2 upOffset = worldToPlanar(s.getRotation() * planarToWorld({0.f, minorRadius}));
 
-    if (segmentIntersectsBox(leftCapPos + upOffset, rightCapPos + upOffset, box) ||
-        segmentIntersectsBox(leftCapPos - upOffset, rightCapPos - upOffset, box))
-        return true;
+	if (segmentIntersectsBox(leftCapPos + upOffset, rightCapPos + upOffset, box) ||
+		segmentIntersectsBox(leftCapPos - upOffset, rightCapPos - upOffset, box))
+		return true;
 
-    // Check if the box is fully inside the midsection
-    glm::vec2 boxCentre = {(box.left + box.right) * 0.5f, (box.bottom + box.top) * 0.5f};
-    glm::vec2 leftCapToBox = boxCentre - leftCapPos;
+	// Check if the box is fully inside the midsection
+	glm::vec2 boxCentre = {(box.left + box.right) * 0.5f, (box.bottom + box.top) * 0.5f};
+	glm::vec2 leftCapToBox = boxCentre - leftCapPos;
 
-    float x = dot(leftCapToBox, leftToRight) / lengthSq; // Projection along length
-    float y = dot(leftCapToBox, upOffset) / length2(upOffset); // Projection along width. TODO: make sure minor radius is never 0, to avoid crash
+	float x = dot(leftCapToBox, leftToRight) / lengthSq; // Projection along length
+	float y = dot(leftCapToBox, upOffset) /
+			  length2(upOffset); // Projection along width. TODO: make sure minor radius is never 0, to avoid crash
 
-    return x >= 0.f && x <= 1.f && std::abs(y) <= 1.f;
+	return x >= 0.f && x <= 1.f && std::abs(y) <= 1.f;
 }
 
 bool ArcSpec::midsectionIsInSelectBox(const ObstacleKinematicState& s, SelectBox box) const {
-    glm::vec2 centre = worldToPlanar(s.getPosition());
-    float centreAngle = s.getAngle() + glm::half_pi<float>();
-    bool fullCircle = getArcAngle() >= glm::two_pi<float>();
+	glm::vec2 centre = worldToPlanar(s.getPosition());
+	float centreAngle = s.getAngle() + glm::half_pi<float>();
+	bool fullCircle = getArcAngle() >= glm::two_pi<float>();
 
-    float rInner = getArcRadius() - minorRadius;
-    float rOuter = getArcRadius() + minorRadius;
+	float rInner = getArcRadius() - minorRadius;
+	float rOuter = getArcRadius() + minorRadius;
 
-    if (arcIntersectsBox(centre, rOuter, centreAngle, getHalfArcAngle(), fullCircle, box) ||
-        arcIntersectsBox(centre, rInner, centreAngle, getHalfArcAngle(), fullCircle, box))
-        return true;
+	if (arcIntersectsBox(centre, rOuter, centreAngle, getHalfArcAngle(), fullCircle, box) ||
+		arcIntersectsBox(centre, rInner, centreAngle, getHalfArcAngle(), fullCircle, box))
+		return true;
 
-    // Check if the box is fully inside the midsection
-    glm::vec2 boxCentre = {(box.left + box.right) * 0.5f, (box.bottom + box.top) * 0.5f};
-    glm::vec2 centreToBox = boxCentre - centre;
-    float centreToBoxDistance = length(centreToBox);
+	// Check if the box is fully inside the midsection
+	glm::vec2 boxCentre = {(box.left + box.right) * 0.5f, (box.bottom + box.top) * 0.5f};
+	glm::vec2 centreToBox = boxCentre - centre;
+	float centreToBoxDistance = length(centreToBox);
 
-    return centreToBoxDistance >= rInner && centreToBoxDistance <= rOuter &&
-    	   angleIsInArc(centreToBox, centreAngle, getHalfArcAngle(), fullCircle);
+	return centreToBoxDistance >= rInner && centreToBoxDistance <= rOuter &&
+		   angleIsInArc(centreToBox, centreAngle, getHalfArcAngle(), fullCircle);
 }
 
 
-glm::vec2 AbstractShapeSpec::getClosestSpineVector(const ObstacleKinematicState& kinematicState, glm::vec2 point) const {
+glm::vec2
+AbstractShapeSpec::getClosestSpineVector(const ObstacleKinematicState& kinematicState, glm::vec2 point) const {
 	auto position = worldToPlanar(kinematicState.getPosition());
 	auto rotation = angleToRotation2D(kinematicState.getAngle());
 
 	auto capDividerDistance = [&](glm::vec2 cap, float capAngle) {
 		float angle = kinematicState.getAngle() + capAngle;
-		glm::vec2 normal = { std::cos(angle), std::sin(angle) };
+		glm::vec2 normal = {std::cos(angle), std::sin(angle)};
 		float dotProduct = dot(position + rotation * cap, normal);
 		return dot(normal, point) - dotProduct;
 	};
 
-	if (pointIsBetweenCaps(capDividerDistance(leftCap, getLeftCapAngle()), capDividerDistance(rightCap, getRightCapAngle())))
+	if (pointIsBetweenCaps(
+				capDividerDistance(leftCap, getLeftCapAngle()), capDividerDistance(rightCap, getRightCapAngle())))
 		return getMidsectionSpineVector(position, rotation, point);
 
 	auto leftCapToPoint = point - (position + rotation * leftCap);
@@ -722,11 +750,12 @@ glm::vec2 AbstractShapeSpec::getClosestSpineVector(const ObstacleKinematicState&
 ProximityInfo AbstractShapeSpec::getRimProximity(const ObstacleKinematicState& kinematicState, glm::vec2 point) const {
 	glm::vec2 spineToPoint = getClosestSpineVector(kinematicState, point);
 	float distance = length(spineToPoint) - minorRadius;
-	return { distance, distance >= 0.f ? spineToPoint : -spineToPoint };
+	return {distance, distance >= 0.f ? spineToPoint : -spineToPoint};
 }
-ProximityInfo AbstractShapeSpec::getSpineProximity(const ObstacleKinematicState& kinematicState, glm::vec2 point) const {
+ProximityInfo
+AbstractShapeSpec::getSpineProximity(const ObstacleKinematicState& kinematicState, glm::vec2 point) const {
 	glm::vec2 spineToPoint = getClosestSpineVector(kinematicState, point);
-	return { length(spineToPoint), spineToPoint };
+	return {length(spineToPoint), spineToPoint};
 }
 
 glm::vec2 SegmentSpec::getMidsectionSpineVector(glm::vec2 position, glm::mat2 rotation, glm::vec2 point) const {
@@ -751,9 +780,7 @@ glm::vec2 ArcSpec::getMidsectionSpineVector(glm::vec2 position, glm::mat2 rotati
 	glm::vec2 centreToPoint = point - position;
 	float distToCentre = length(centreToPoint);
 
-	glm::vec2 unitDir = distToCentre > 0.000001f
-		? centreToPoint / distToCentre
-		: rotation * glm::vec2(0.f, -1.f);
+	glm::vec2 unitDir = distToCentre > 0.000001f ? centreToPoint / distToCentre : rotation * glm::vec2(0.f, -1.f);
 
 	return centreToPoint - getMajorRadius() * unitDir;
 }
@@ -762,13 +789,11 @@ glm::vec2 ArcSpec::getMidsectionSpineVector(glm::vec2 position, glm::mat2 rotati
 glm::vec2 transformPoint(glm::vec2 localPoint, float angle, glm::vec2 position) {
 	float c = std::cos(angle);
 	float s = std::sin(angle);
-	return glm::vec2(
-		localPoint.x * c - localPoint.y * s,
-		localPoint.x * s + localPoint.y * c
-	) + position;
+	return glm::vec2(localPoint.x * c - localPoint.y * s, localPoint.x * s + localPoint.y * c) + position;
 }
 
-std::vector<glm::vec2> SegmentSpec::getPointsOnLine(const ObstacleKinematicState& kinematicState, glm::vec2 pointOnLine, float lineAngle) const {
+std::vector<glm::vec2> SegmentSpec::getPointsOnLine(
+		const ObstacleKinematicState& kinematicState, glm::vec2 pointOnLine, float lineAngle) const {
 	auto pos = worldToPlanar(kinematicState.getPosition());
 	float angle = kinematicState.getAngle();
 
@@ -789,12 +814,13 @@ std::vector<glm::vec2> SegmentSpec::getPointsOnLine(const ObstacleKinematicState
 
 	// Check if intersection lies within the segment bounds
 	if (u >= -0.00001f && u <= 1.00001f)
-		return { A + u * segmentDir };
+		return {A + u * segmentDir};
 
 	return {};
 }
 
-std::vector<glm::vec2> SegmentSpec::getPointsOnCircle(const ObstacleKinematicState& kinematicState, glm::vec2 circleCentre, float circleRadius) const {
+std::vector<glm::vec2> SegmentSpec::getPointsOnCircle(
+		const ObstacleKinematicState& kinematicState, glm::vec2 circleCentre, float circleRadius) const {
 	auto pos = worldToPlanar(kinematicState.getPosition());
 	float angle = kinematicState.getAngle();
 
@@ -834,7 +860,8 @@ std::vector<glm::vec2> SegmentSpec::getPointsOnCircle(const ObstacleKinematicSta
 	return points;
 }
 
-std::vector<glm::vec2> ArcSpec::getPointsOnLine(const ObstacleKinematicState& kinematicState, glm::vec2 pointOnLine, float lineAngle) const {
+std::vector<glm::vec2>
+ArcSpec::getPointsOnLine(const ObstacleKinematicState& kinematicState, glm::vec2 pointOnLine, float lineAngle) const {
 	auto pos = worldToPlanar(kinematicState.getPosition());
 	float angle = kinematicState.getAngle();
 
@@ -877,7 +904,8 @@ std::vector<glm::vec2> ArcSpec::getPointsOnLine(const ObstacleKinematicState& ki
 	return points;
 }
 
-std::vector<glm::vec2> ArcSpec::getPointsOnCircle(const ObstacleKinematicState& kinematicState, glm::vec2 circleCentre, float circleRadius) const {
+std::vector<glm::vec2> ArcSpec::getPointsOnCircle(
+		const ObstacleKinematicState& kinematicState, glm::vec2 circleCentre, float circleRadius) const {
 	auto pos = worldToPlanar(kinematicState.getPosition());
 	float angle = kinematicState.getAngle();
 
@@ -904,20 +932,14 @@ std::vector<glm::vec2> ArcSpec::getPointsOnCircle(const ObstacleKinematicState& 
 	std::vector<glm::vec2> points;
 
 	// First candidate intersection point
-	auto pt1 = glm::vec2(
-		P2.x + h * (circleCentre.y - pos.y) / d,
-		P2.y - h * (circleCentre.x - pos.x) / d
-	);
+	auto pt1 = glm::vec2(P2.x + h * (circleCentre.y - pos.y) / d, P2.y - h * (circleCentre.x - pos.x) / d);
 	if (angleIsInArc(pt1 - pos, worldCentreAngle, halfArcAngle, fullCircle)) {
 		points.push_back(pt1);
 	}
 
 	// Second candidate intersection point
 	if (h > 0.000001f) {
-		auto pt2 = glm::vec2(
-			P2.x - h * (circleCentre.y - pos.y) / d,
-			P2.y + h * (circleCentre.x - pos.x) / d
-		);
+		auto pt2 = glm::vec2(P2.x - h * (circleCentre.y - pos.y) / d, P2.y + h * (circleCentre.x - pos.x) / d);
 		if (angleIsInArc(pt2 - pos, worldCentreAngle, halfArcAngle, fullCircle)) {
 			points.push_back(pt2);
 		}
@@ -929,11 +951,12 @@ std::vector<glm::vec2> ArcSpec::getPointsOnCircle(const ObstacleKinematicState& 
 
 PlaneDescriptor SegmentSpec::getTopPlane(const ObstacleKinematicState& kinematicState) const {
 	glm::vec3 normal = planarToWorld({-std::sin(kinematicState.getAngle()), std::cos(kinematicState.getAngle())});
-	return { normal, kinematicState.getPosition() + kinematicState.getRotation() * planarToWorld({0.f, minorRadius}) };
+	return {normal, kinematicState.getPosition() + kinematicState.getRotation() * planarToWorld({0.f, minorRadius})};
 }
 
 
-BallCollisionInfo SegmentSpec::getMidsectionCollision(const ObstacleKinematicState& kinematicState, const GameBall& ball) {
+BallCollisionInfo
+SegmentSpec::getMidsectionCollision(const ObstacleKinematicState& kinematicState, const GameBall& ball) {
 	PlaneDescriptor plane = getTopPlane(kinematicState);
 	float separation = dot(plane.normal, ball.getKinematicState()->position) - plane.dotProduct;
 	if (separation < -minorRadius) {
@@ -944,28 +967,28 @@ BallCollisionInfo SegmentSpec::getMidsectionCollision(const ObstacleKinematicSta
 	}
 
 	if (separation > 0.f && separation < ball.getProperties().radius)
-		return { true, plane.normal, separation };
+		return {true, plane.normal, separation};
 
 	return {.colliding = false};
 }
 
 BallCollisionInfo ArcSpec::getMidsectionCollision(const ObstacleKinematicState& kinematicState, const GameBall& ball) {
 	glm::vec3 centreToBall = ball.getKinematicState()->position - kinematicState.getPosition();
-	float
-	distanceToBallSq = length2(centreToBall),
-	innerRadius = getMajorRadius() - minorRadius,
-	outerRadius = getMajorRadius() + minorRadius,
-	innerRadii = innerRadius - ball.getProperties().radius,
-	outerRadii = outerRadius + ball.getProperties().radius;
+	float distanceToBallSq = length2(centreToBall), innerRadius = getMajorRadius() - minorRadius,
+		  outerRadius = getMajorRadius() + minorRadius, innerRadii = innerRadius - ball.getProperties().radius,
+		  outerRadii = outerRadius + ball.getProperties().radius;
 
-	if (distanceToBallSq < outerRadii * outerRadii && distanceToBallSq > innerRadii * innerRadii) { // In contact with banana
+	if (distanceToBallSq < outerRadii * outerRadii &&
+		distanceToBallSq > innerRadii * innerRadii) { // In contact with banana
 		if (distanceToBallSq > outerRadius * outerRadius) { // Beyond banana
 			float distanceToBall = std::sqrt(distanceToBallSq);
-			return { true, centreToBall / distanceToBall, distanceToBall - getMajorRadius() - minorRadius };
-		} if (distanceToBallSq < innerRadius * innerRadius) { // Within banana
+			return {true, centreToBall / distanceToBall, distanceToBall - getMajorRadius() - minorRadius};
+		}
+		if (distanceToBallSq < innerRadius * innerRadius) { // Within banana
 			float distanceToBall = std::sqrt(distanceToBallSq);
-			glm::vec3 normal = distanceToBallSq > 0.000001f ? centreToBall / -distanceToBall : kinematicState.getRotation() * planarToWorld({0.f, -1.f});
-			return { true, normal, getMajorRadius() - distanceToBall - minorRadius };
+			glm::vec3 normal = distanceToBallSq > 0.000001f ? centreToBall / -distanceToBall
+															: kinematicState.getRotation() * planarToWorld({0.f, -1.f});
+			return {true, normal, getMajorRadius() - distanceToBall - minorRadius};
 		}
 	}
 

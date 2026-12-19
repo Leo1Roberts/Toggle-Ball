@@ -5,12 +5,7 @@
 #include "UIText.h"
 
 
-enum class ButtonState {
-	Normal,
-	Hovered,
-	Pressed,
-	Disabled
-};
+enum class ButtonState { Normal, Hovered, Pressed, Disabled };
 
 class UIText;
 class UIButton : public UIPanel {
@@ -24,13 +19,22 @@ public:
 	void onPointerEntered() override;
 	void onPointerExited() override;
 
-	void disable() { state = ButtonState::Disabled; updateStyle(); }
-	void enable() { state = ButtonState::Normal; updateStyle(); }
+	void disable() {
+		state = ButtonState::Disabled;
+		updateStyle();
+	}
+	void enable() {
+		state = ButtonState::Normal;
+		updateStyle();
+	}
 
 	void setText(const std::string& text) { labelNode->setText(text); }
 	void setTextLayout(const Layout& l) { labelNode->setLayout(l); }
 
-	void setButtonStyle(const ButtonStyle& style) { buttonStyle = style; updateStyle(); }
+	void setButtonStyle(const ButtonStyle& style) {
+		buttonStyle = style;
+		updateStyle();
+	}
 
 	[[nodiscard]] bool isFocusable() const override {
 		return state != ButtonState::Disabled && isVisible() && isActive();

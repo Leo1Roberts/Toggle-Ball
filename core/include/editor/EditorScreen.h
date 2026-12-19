@@ -18,7 +18,9 @@ class UIVerticalList;
 
 class EditorScreen : public Screen {
 public:
-	EditorScreen(std::unique_ptr<LevelDescriptor> levelToEdit, const std::function<void()>& testLevelCallback, const std::function<void()>& openLevelCallback);
+	EditorScreen(
+			std::unique_ptr<LevelDescriptor> levelToEdit, const std::function<void()>& testLevelCallback,
+			const std::function<void()>& openLevelCallback);
 
 	void processEvent(const Event& event) override;
 	bool canQuit() override;
@@ -32,7 +34,9 @@ public:
 private:
 	void doResize() override;
 
-	void drawObject(const Mesh<ObjectVertex>* model, const Texture* texture, glm::vec3 position, const glm::mat3& rotation, glm::vec3 scale = glm::vec3(1.f)) const;
+	void drawObject(
+			const Mesh<ObjectVertex>* model, const Texture* texture, glm::vec3 position, const glm::mat3& rotation,
+			glm::vec3 scale = glm::vec3(1.f)) const;
 	void drawObstacleOutline(EditorObstacle& obstacle) const;
 	[[nodiscard]] float getObstacleOpacity(const EditorObstacle& obstacle) const;
 

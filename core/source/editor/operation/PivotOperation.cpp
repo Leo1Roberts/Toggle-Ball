@@ -13,12 +13,15 @@ void PivotOperation::init() {
 
 
 void PivotOperation::addGizmos(GizmoRenderer& gizmoRenderer) const {
-	if (typing) return;
+	if (typing)
+		return;
 
-	gizmoRenderer.addLine(pivot, pointerPlanarPosition, {
-		.primaryColor = Color::PointerConnectorLine1,
-		.secondaryColor = Color::PointerConnectorLine2,
-		.width = Settings::Sizes.lineWidth,
-		.dashLength = Settings::Sizes.lineWidth * 3.f,
-	});
+	gizmoRenderer.addLine(
+			pivot, pointerPlanarPosition,
+			{
+					.primaryColor = Color::PointerConnectorLine1,
+					.secondaryColor = Color::PointerConnectorLine2,
+					.width = Settings::Sizes.lineWidth,
+					.dashLength = Settings::Sizes.lineWidth * 3.f,
+			});
 }

@@ -2,11 +2,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 glm::mat3 buildViewRotationMatrix(glm::vec3 viewDirection) {
-	float
-		a = viewDirection.x,
-		b = viewDirection.y,
-		c = viewDirection.z,
-		h = std::sqrt(a * a + b * b);
+	float a = viewDirection.x, b = viewDirection.y, c = viewDirection.z, h = std::sqrt(a * a + b * b);
 
 	float st, ct, sp, cp;
 
@@ -22,11 +18,7 @@ glm::mat3 buildViewRotationMatrix(glm::vec3 viewDirection) {
 		cp = c;
 	}
 
-	return {
-		glm::vec3(-st, ct, 0.f),
-		glm::vec3(-ct * cp, -st * cp, sp),
-		glm::vec3(-ct * sp, -st * sp, -cp)
-	};
+	return {glm::vec3(-st, ct, 0.f), glm::vec3(-ct * cp, -st * cp, sp), glm::vec3(-ct * sp, -st * sp, -cp)};
 }
 
 

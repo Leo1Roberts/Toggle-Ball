@@ -19,7 +19,6 @@ struct ScreenVertex {
 };
 
 
-
 class App {
 public:
 	explicit App(std::unique_ptr<AbstractWindow> appWindow);

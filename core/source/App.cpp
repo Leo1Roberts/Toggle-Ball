@@ -23,7 +23,7 @@ App::App(std::unique_ptr<AbstractWindow> appWindow) : window(std::move(appWindow
 #if defined(PLATFORM_ANDROID)
 	content = std::make_unique<GameMode>();
 #else
-	content = std::make_unique<EditorMode>([this] { quit = true; } );
+	content = std::make_unique<EditorMode>([this] { quit = true; });
 #endif
 
 	quadVertices.emplace_back(glm::vec2(-1, 1), glm::vec2(0, 1));

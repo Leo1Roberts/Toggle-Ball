@@ -17,8 +17,8 @@ public:
 	static bool Float(char c, int cursor = 0, const std::string& buffer = "");
 	static bool File(char c, int cursor = 0, const std::string& buffer = "");
 
-	explicit TextInputBuffer(Validator validator, TextInputMode mode = TextInputMode::Rich)
-		: charIsValid(std::move(validator)), mode(mode) {}
+	explicit TextInputBuffer(Validator validator, TextInputMode mode = TextInputMode::Rich) :
+		charIsValid(std::move(validator)), mode(mode) {}
 
 	TextInputEventEffect processEvent(const Event& event);
 
@@ -26,7 +26,10 @@ public:
 
 	void moveCursorTo(int index, bool highlight = false);
 	void selectWord(int charIndex);
-	void selectAll() { selectionStartIndex = 0; selectionEndIndex = (int)buffer.length(); }
+	void selectAll() {
+		selectionStartIndex = 0;
+		selectionEndIndex = (int)buffer.length();
+	}
 	void deselectAll() { selectionStartIndex = selectionEndIndex = cursorIndex; }
 	void eraseSelection() {
 		buffer.erase(buffer.begin() + selectionStartIndex, buffer.begin() + selectionEndIndex);
@@ -38,7 +41,7 @@ public:
 		cursorIndex = selectionStartIndex = selectionEndIndex = (int)text.length();
 	}
 
-	template <typename T>
+	template<typename T>
 	T getValue() const;
 
 	[[nodiscard]] bool isEmpty() const { return buffer.empty(); }
@@ -61,12 +64,17 @@ private:
 	int selectionEndIndex = 0;
 };
 
-template <>
-inline const std::string& TextInputBuffer::getValue<const std::string&>() const { return buffer; }
-template <>
+template<>
+inline const std::string& TextInputBuffer::getValue<const std::string&>() const {
+	return buffer;
+}
+template<>
 inline std::optional<float> TextInputBuffer::getValue<std::optional<float>>() const {
-	try { return std::stof(buffer); }
-	catch (...) { return std::nullopt; }
+	try {
+		return std::stof(buffer);
+	} catch (...) {
+		return std::nullopt;
+	}
 }
 
 

@@ -13,16 +13,15 @@ void TransformMode::addGizmos(GizmoRenderer& gizmoRenderer) const {
 	auto addCentreDot = [&gizmoRenderer, this](const EditorObstacle& obstacle, bool focus = false) {
 		float opacity = 1.f; // Duplicated in EditorScreen::getObstacleOpacity
 		auto motionSpec = obstacle.descriptor->motion.get();
-		if (dynamic_cast<OscillatingPositionSpec*>(motionSpec) ||
-			dynamic_cast<OscillatingAngleSpec*>(motionSpec))
+		if (dynamic_cast<OscillatingPositionSpec*>(motionSpec) || dynamic_cast<OscillatingAngleSpec*>(motionSpec))
 			// Includes a small period where the obstacle is completely invisible
 			opacity = std::clamp(2.5f * std::abs(0.5f - ctx.scene.getTogglePosition()) - 0.2f, 0.f, 1.f);
 
 		col color = focus ? Color::Focused : Color::Selected;
 		color.a = (byte)((float)color.a * opacity);
 		PanelStyle style = {
-			.fillColor = color,
-			.cornerRadius = Settings::Sizes.centreDotRadius,
+				.fillColor = color,
+				.cornerRadius = Settings::Sizes.centreDotRadius,
 		};
 		gizmoRenderer.addCircle(worldToPlanar(obstacle.getKinematicState()->getPosition()), style);
 	};
@@ -45,7 +44,8 @@ std::unique_ptr<Operation> TransformMode::startDrag(const PointerEvent& dragStar
 		auto selectOperation = SelectOperation(ctx, TriggerType::Pointer, pointerPlanarPosition, true);
 		if (selectOperation.start(dragStartEvent.modifiers))
 			selectOperation.finish();
-		else return nullptr;
+		else
+			return nullptr;
 
 		if (selectOperation.getMode() == SelectionMode::Subtract) {
 			selectOperation.cancel();
@@ -55,7 +55,8 @@ std::unique_ptr<Operation> TransformMode::startDrag(const PointerEvent& dragStar
 
 	if (dragStartEvent.button == PointerButton::Primary) {
 		if (hit) {
-			auto translateOperation = std::make_unique<TranslateOperation>(ctx, TriggerType::Pointer, pointerPlanarPosition);
+			auto translateOperation =
+					std::make_unique<TranslateOperation>(ctx, TriggerType::Pointer, pointerPlanarPosition);
 			if (translateOperation->start(dragStartEvent.modifiers))
 				return translateOperation;
 			return nullptr;

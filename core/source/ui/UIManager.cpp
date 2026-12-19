@@ -19,10 +19,11 @@ void UIManager::update(microseconds dt) {
 
 	if (rootNode.layoutIsInvalid()) {
 		rootNode.measure();
-		rootNode.updateBounds(Rectangle{
-			.position = glm::vec2(0.f),
-			.size = logicalScreenSize,
-		});
+		rootNode.updateBounds(
+				Rectangle{
+						.position = glm::vec2(0.f),
+						.size = logicalScreenSize,
+				});
 		rootNode.markLayoutValid();
 	}
 }
@@ -44,8 +45,7 @@ bool UIManager::changeFocus(UINode* newFocus, bool cancel) {
 
 
 bool UIManager::processEvent(const Event& event) {
-	if (std::holds_alternative<KeyEvent>(event) ||
-		std::holds_alternative<char>(event)) {
+	if (std::holds_alternative<KeyEvent>(event) || std::holds_alternative<char>(event)) {
 		std::vector<UINode*> focusableAncestors;
 		auto node = focusedNode;
 		while (node) {
@@ -59,13 +59,13 @@ bool UIManager::processEvent(const Event& event) {
 			node = node->getParent();
 		}
 
-		for (auto n : std::views::reverse(focusableAncestors)) {
+		for (auto n: std::views::reverse(focusableAncestors)) {
 			auto response = n->interceptFocusedChildEvent(event);
 			if (response != UIResponse::Ignored)
 				return true;
 		}
 
-		for (auto n : focusableAncestors)
+		for (auto n: focusableAncestors)
 			switch (n->processEvent(event)) {
 			case UIResponse::Ignored:
 			case UIResponse::ConsumedNeedsHoverUpdate:
@@ -101,7 +101,7 @@ bool UIManager::processEvent(const Event& event) {
 		}
 
 		pointer.position = screenToLogicalPosition(pointer.position);
-		
+
 		nodePointedTo = nullptr;
 		if (rootNode.contains(pointer.position))
 			nodePointedTo = findNodePointedTo(pointer.position);
@@ -157,7 +157,8 @@ bool UIManager::processEvent(const Event& event) {
 				response = node->processEvent(pointer);
 				if (response == UIResponse::Ignored)
 					node = node->getParent();
-				else break;
+				else
+					break;
 			}
 
 			if (pointer.action == PointerAction::StartDrag && response != UIResponse::Ignored)
@@ -203,7 +204,7 @@ std::optional<Cursor> UIManager::queryCursor() const {
 
 
 UINode* UIManager::findNodePointedTo(glm::vec2 pointerPosition) {
-	for (auto* overlay : std::views::reverse(overlays))
+	for (auto* overlay: std::views::reverse(overlays))
 		if (overlay->contains(pointerPosition))
 			if (auto hit = findNodePointedToRecursive(overlay, pointerPosition))
 				return hit;
@@ -214,7 +215,8 @@ UINode* UIManager::findNodePointedToRecursive(UINode* currentNode, glm::vec2 poi
 	if (currentNode->childrenAreHitTestable())
 		for (const auto& child: std::views::reverse(currentNode->getChildren()))
 			if (child->contains(pointerPosition))
-				if (auto node = findNodePointedToRecursive(child.get(), pointerPosition)) return node;
+				if (auto node = findNodePointedToRecursive(child.get(), pointerPosition))
+					return node;
 
 	return currentNode->isHitTestable() ? currentNode : nullptr;
 }
@@ -242,7 +244,8 @@ void UIManager::setRenderer(IUIRenderer* newRenderer) {
 }
 
 void UIManager::drawNodeRecursive(UINode* node, bool drawingOverlays) {
-	if (!node->isActive()) return;
+	if (!node->isActive())
+		return;
 
 	if (!drawingOverlays && node->isOverlay) {
 		overlays.push_back(node);
@@ -252,7 +255,7 @@ void UIManager::drawNodeRecursive(UINode* node, bool drawingOverlays) {
 	if (node->isVisible())
 		node->submitRender(*this);
 
-	for (auto& child : node->getChildren())
+	for (auto& child: node->getChildren())
 		drawNodeRecursive(child.get(), drawingOverlays);
 }
 
@@ -265,7 +268,7 @@ void UIManager::render() {
 
 	overlays.clear();
 	drawNodeRecursive(&rootNode, false);
-	for (auto overlay : overlays)
+	for (auto overlay: overlays)
 		drawNodeRecursive(overlay, true);
 
 	if (activeRenderer)
@@ -277,7 +280,7 @@ void UIManager::render() {
 
 
 void UIManager::removeAllChildrenOfNode(UINode* node) {
-	for (auto& child : node->getChildren())
+	for (auto& child: node->getChildren())
 		unregisterNode(child.get());
 	node->clearChildren();
 }
@@ -299,6 +302,6 @@ void UIManager::unregisterNode(UINode* node) {
 	std::erase_if(dragCapturedNodes, isNode);
 	std::erase_if(downCapturedNodes, isNode);
 
-	for (const auto& child : node->getChildren())
+	for (const auto& child: node->getChildren())
 		unregisterNode(child.get());
 }

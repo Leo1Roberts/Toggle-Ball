@@ -12,9 +12,7 @@ struct FramebufferConfig {
 class Framebuffer {
 public:
 	Framebuffer() = default;
-	Framebuffer(const FramebufferConfig& cfg) : config(cfg) {
-		invalidate();
-	}
+	Framebuffer(const FramebufferConfig& cfg) : config(cfg) { invalidate(); }
 
 	Framebuffer(const Framebuffer&) = delete;
 	Framebuffer& operator=(const Framebuffer&) = delete;
@@ -24,9 +22,7 @@ public:
 		glViewport(0, 0, config.width, config.height);
 	}
 
-	static void unbind() {
-		glBindFramebuffer(GL_FRAMEBUFFER, 0);
-	}
+	static void unbind() { glBindFramebuffer(GL_FRAMEBUFFER, 0); }
 
 	bool resize(int width, int height);
 

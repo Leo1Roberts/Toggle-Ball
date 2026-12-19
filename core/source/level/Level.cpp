@@ -5,13 +5,10 @@
 #include <sstream>
 
 LevelDescriptor::LevelDescriptor(const LevelDescriptor& other) :
-	name(other.name),
-	arenaWidth(other.arenaWidth),
-	arenaHeight(other.arenaHeight),
-	transitionTime(other.transitionTime),
-	ballDescriptor(std::make_unique<BallDescriptor>(*other.ballDescriptor)) {
+	name(other.name), arenaWidth(other.arenaWidth), arenaHeight(other.arenaHeight),
+	transitionTime(other.transitionTime), ballDescriptor(std::make_unique<BallDescriptor>(*other.ballDescriptor)) {
 	obstacleDescriptors.reserve(other.obstacleDescriptors.size());
-	for (const auto& d : other.obstacleDescriptors)
+	for (const auto& d: other.obstacleDescriptors)
 		if (d)
 			obstacleDescriptors.push_back(std::make_unique<ObstacleDescriptor>(*d));
 		else
@@ -28,7 +25,7 @@ LevelDescriptor& LevelDescriptor::operator=(const LevelDescriptor& other) {
 
 		obstacleDescriptors.clear();
 		obstacleDescriptors.reserve(other.obstacleDescriptors.size());
-		for (const auto& d : other.obstacleDescriptors)
+		for (const auto& d: other.obstacleDescriptors)
 			if (d)
 				obstacleDescriptors.push_back(std::make_unique<ObstacleDescriptor>(*d));
 			else
@@ -55,7 +52,8 @@ LevelDescriptor::LevelDescriptor(const std::string& data) {
 
 	while (true) {
 		char header;
-		if (!(ss >> header)) break;
+		if (!(ss >> header))
+			break;
 
 		if (header == 'b') {
 			std::string ballData;
@@ -63,7 +61,7 @@ LevelDescriptor::LevelDescriptor(const std::string& data) {
 			ballDescriptor = std::make_unique<BallDescriptor>(ballData, version);
 		} else if (header == 'a') {
 			if (version == 0.1f && !(ss >> c >> arenaWidth >> c >> arenaHeight >> c) ||
-			    version == 0.2f && !(ss >> arenaWidth >> c >> arenaHeight))
+				version == 0.2f && !(ss >> arenaWidth >> c >> arenaHeight))
 				throw std::invalid_argument("Invalid arena data format");
 		} else if (header == 't') {
 			if (!(ss >> transitionTime))
@@ -81,7 +79,10 @@ LevelDescriptor::LevelDescriptor(const std::string& data) {
 				glm::vec3 stateB;
 				std::string isGoalString;
 
-				if (!(ss >> c >> pos.x >> c >> pos.y >> c >> angle >> isStraightString >> minorRadius >> c >> start.x >> c >> start.y >> c >> c >> end.x >> c >> end.y >> c >> stateTypeString >> c >> stateA.x >> c >> stateA.y >> c >> stateA.z >> c >> c >> stateB.x >> c >> stateB.y >> c >> stateB.z >> c >> isGoalString))
+				if (!(ss >> c >> pos.x >> c >> pos.y >> c >> angle >> isStraightString >> minorRadius >> c >> start.x >>
+					  c >> start.y >> c >> c >> end.x >> c >> end.y >> c >> stateTypeString >> c >> stateA.x >> c >>
+					  stateA.y >> c >> stateA.z >> c >> c >> stateB.x >> c >> stateB.y >> c >> stateB.z >> c >>
+					  isGoalString))
 					throw std::invalid_argument("Invalid obstacle data format");
 
 				std::unique_ptr<AbstractShapeSpec> shapeSpec;
@@ -107,9 +108,11 @@ LevelDescriptor::LevelDescriptor(const std::string& data) {
 				if (stateTypeString == "static")
 					motionSpec = std::make_unique<StaticSpec>(pos, angle);
 				else if (stateTypeString == "pos")
-					motionSpec = std::make_unique<TogglingPositionSpec>(angle, glm::vec2(stateA.y, stateA.z), glm::vec2(stateB.y, stateB.z));
+					motionSpec = std::make_unique<TogglingPositionSpec>(
+							angle, glm::vec2(stateA.y, stateA.z), glm::vec2(stateB.y, stateB.z));
 				else if (stateTypeString == "pos_osc")
-					motionSpec = std::make_unique<OscillatingPositionSpec>(angle, glm::vec2(stateA.y, stateA.z), glm::vec2(stateB.y, stateB.z), stateA.x, stateB.x);
+					motionSpec = std::make_unique<OscillatingPositionSpec>(
+							angle, glm::vec2(stateA.y, stateA.z), glm::vec2(stateB.y, stateB.z), stateA.x, stateB.x);
 				else if (stateTypeString == "ang")
 					motionSpec = std::make_unique<TogglingAngleSpec>(pos, stateA.x, stateB.x);
 				else if (stateTypeString == "ang_vel")
@@ -119,7 +122,8 @@ LevelDescriptor::LevelDescriptor(const std::string& data) {
 				else
 					throw std::invalid_argument("Unrecognised obstacle state type");
 
-				obstacleDescriptors.push_back(std::make_unique<ObstacleDescriptor>(std::move(shapeSpec), std::move(motionSpec), isGoal));
+				obstacleDescriptors.push_back(
+						std::make_unique<ObstacleDescriptor>(std::move(shapeSpec), std::move(motionSpec), isGoal));
 			} else if (version == 0.2f) {
 				std::string obstacleData;
 				std::getline(ss, obstacleData);
@@ -132,11 +136,8 @@ LevelDescriptor::LevelDescriptor(const std::string& data) {
 
 
 bool LevelDescriptor::operator==(const LevelDescriptor& other) const {
-	if (name != other.name ||
-		arenaWidth != other.arenaWidth ||
-		arenaHeight != other.arenaHeight ||
-		transitionTime != other.transitionTime ||
-		*ballDescriptor != *other.ballDescriptor ||
+	if (name != other.name || arenaWidth != other.arenaWidth || arenaHeight != other.arenaHeight ||
+		transitionTime != other.transitionTime || *ballDescriptor != *other.ballDescriptor ||
 		obstacleDescriptors.size() != other.obstacleDescriptors.size())
 		return false;
 
@@ -153,7 +154,7 @@ void LevelDescriptor::scale() {
 	float factor = ballDescriptor->getRadius();
 	arenaWidth *= factor;
 	arenaHeight *= factor;
-	for (const auto& d : obstacleDescriptors)
+	for (const auto& d: obstacleDescriptors)
 		d->scale(factor);
 }
 
@@ -162,14 +163,11 @@ std::string LevelDescriptor::serialize() const {
 	std::ostringstream ss;
 	ss << std::fixed << std::setprecision(6);
 
-	ss
-	<< "Toggle Ball v0.2\n"
-	<< name
-	<< "\na " << arenaWidth << "," << arenaHeight
-	<< "\nt " << transitionTime
-	<< "\nb " << ballDescriptor->serialize();
+	ss << "Toggle Ball v0.2\n"
+	   << name << "\na " << arenaWidth << "," << arenaHeight << "\nt " << transitionTime << "\nb "
+	   << ballDescriptor->serialize();
 
-	for (const auto& d : obstacleDescriptors)
+	for (const auto& d: obstacleDescriptors)
 		ss << "\no " << d->serialize();
 
 	return ss.str();

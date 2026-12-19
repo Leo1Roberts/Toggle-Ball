@@ -5,8 +5,9 @@ glm::vec2 UIList::measure() {
 	glm::vec2 contentSize{0.f, 0.f};
 	int visibleCount = 0;
 
-	for (auto& child : getChildren()) {
-		if (!child->isActive()) continue;
+	for (auto& child: getChildren()) {
+		if (!child->isActive())
+			continue;
 
 		const auto& childLayout = child->getLayout();
 		glm::vec2 childSize = child->measure() + childLayout.margin * 2.f;
@@ -70,8 +71,9 @@ void UIList::arrangeChildren(Rectangle innerBounds) {
 	float relativeWeightTotal = 0.f; // Use relative sizes as weights for distributing free space
 	int visibleCount = 0;
 
-	for (const auto& child : getChildren()) {
-		if (!child->isActive() || child->isOverlay) continue;
+	for (const auto& child: getChildren()) {
+		if (!child->isActive() || child->isOverlay)
+			continue;
 
 		visibleCount++;
 		const auto& childLayout = child->getLayout();
@@ -99,35 +101,34 @@ void UIList::arrangeChildren(Rectangle innerBounds) {
 
 	float currentPos = 0.f;
 
-	for (const auto& child : getChildren()) {
-		if (!child->isActive()) continue;
+	for (const auto& child: getChildren()) {
+		if (!child->isActive())
+			continue;
 
 		const auto& childLayout = child->getLayout();
 		auto slotBounds = innerBounds;
 
 		if (vertical) {
-			float childHeight = childLayout.heightMode == SizingMode::Stretch
-			                    ? spacePerWeight * childLayout.height
-			                    : child->getMeasuredSize().y;
+			float childHeight = childLayout.heightMode == SizingMode::Stretch ? spacePerWeight * childLayout.height
+																			  : child->getMeasuredSize().y;
 
 			slotBounds.y() += currentPos - offset;
 
 			slotBounds.height() = childLayout.heightMode == SizingMode::Stretch && childLayout.height > 0.f
-			                    ? childHeight / childLayout.height + childLayout.margin.y * 2.f
-			                    : childHeight + childLayout.margin.y * 2.f;
+										  ? childHeight / childLayout.height + childLayout.margin.y * 2.f
+										  : childHeight + childLayout.margin.y * 2.f;
 
 			if (!child->isOverlay)
 				currentPos += childHeight + childLayout.margin.y * 2.f + spacing;
 		} else {
-			float childWidth = childLayout.widthMode == SizingMode::Stretch
-			                    ? spacePerWeight * childLayout.width
-			                    : child->getMeasuredSize().x;
+			float childWidth = childLayout.widthMode == SizingMode::Stretch ? spacePerWeight * childLayout.width
+																			: child->getMeasuredSize().x;
 
 			slotBounds.x() += currentPos - offset;
 
 			slotBounds.width() = childLayout.widthMode == SizingMode::Stretch && childLayout.width > 0.f
-			                    ? childWidth / childLayout.width + childLayout.margin.x * 2.f
-			                    : childWidth + childLayout.margin.x * 2.f;
+										 ? childWidth / childLayout.width + childLayout.margin.x * 2.f
+										 : childWidth + childLayout.margin.x * 2.f;
 
 			if (!child->isOverlay)
 				currentPos += childWidth + childLayout.margin.x * 2.f + spacing;

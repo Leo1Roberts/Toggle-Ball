@@ -8,7 +8,8 @@
 
 class MinorRadiusOperation : public Operation {
 public:
-	MinorRadiusOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, float& minorRadius);
+	MinorRadiusOperation(
+			const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, float& minorRadius);
 
 	void cancel() const override { ctx.scene.cancelLevelChange(); }
 	void commit() const override {

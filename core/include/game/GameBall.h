@@ -11,8 +11,7 @@ class GameObstacle;
 class GameBall {
 public:
 	explicit GameBall(const BallDescriptor* descriptor) :
-		descriptor(descriptor),
-		properties(getBallProperties(descriptor->type)),
+		descriptor(descriptor), properties(getBallProperties(descriptor->type)),
 		texture(getBallTexture(descriptor->type)) {}
 
 	void reset() { descriptor->initKinematicState(kinematicState); }
@@ -20,9 +19,11 @@ public:
 	void applyForces();
 
 	[[nodiscard]] float springForce(float compression) const {
-		constexpr float power = 4.f;            // Quartic curve...
+		constexpr float power = 4.f; // Quartic curve...
 		constexpr float forceMultiplier = 10.f; // ...which ends up with a 10x higher force at c = r
-		return compression * properties.springConstant + powf(compression, power) * (forceMultiplier - 1.f) * properties.springConstant * powf(properties.radius, 1.f - power);
+		return compression * properties.springConstant + powf(compression, power) * (forceMultiplier - 1.f) *
+																 properties.springConstant *
+																 powf(properties.radius, 1.f - power);
 	}
 
 	void collideWithPlane(const PlaneDescriptor& plane);

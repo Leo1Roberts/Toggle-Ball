@@ -8,7 +8,8 @@
 #include "ui/UIText.h"
 
 
-std::unique_ptr<TransformOperation> TransformOperation::make(ActionCode actionCode, const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition) {
+std::unique_ptr<TransformOperation> TransformOperation::make(
+		ActionCode actionCode, const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition) {
 	switch (actionCode) {
 	case ActionCode::Translate:
 		return std::make_unique<TranslateOperation>(ctx, trigger, initialPlanarPosition);
@@ -20,7 +21,8 @@ std::unique_ptr<TransformOperation> TransformOperation::make(ActionCode actionCo
 		return nullptr;
 	}
 }
-std::unique_ptr<TransformOperation> TransformOperation::makeFromExisting(ActionCode actionCode, const TransformOperation* existingOperation) {
+std::unique_ptr<TransformOperation>
+TransformOperation::makeFromExisting(ActionCode actionCode, const TransformOperation* existingOperation) {
 	switch (actionCode) {
 	case ActionCode::Translate:
 		return std::make_unique<TranslateOperation>(*existingOperation);
@@ -39,30 +41,32 @@ std::vector<BindingHint> TransformOperation::getBindingHints() const {
 }
 
 void TransformOperation::createUI(UINode& container) {
-	auto panel = container.addChild(std::make_unique<UIPanel>(
-		PanelStyle{
-			.fillColor = {24, 26, 32, 150},
-			.cornerRadius = 4.f,
-		}));
+	auto panel = container.addChild(
+			std::make_unique<UIPanel>(PanelStyle{
+					.fillColor = {24, 26, 32, 150},
+					.cornerRadius = 4.f,
+			}));
 	panel->setLayout({
-		.anchor = Anchor::TopCentre,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(6.f),
-		.margin  = glm::vec2(10.f),
+			.anchor = Anchor::TopCentre,
+			.widthMode = SizingMode::Wrap,
+			.heightMode = SizingMode::Wrap,
+			.padding = glm::vec2(6.f),
+			.margin = glm::vec2(10.f),
 	});
 
-	detailsText = panel->addChild(std::make_unique<UIText>("", TextStyle{
-		.font = FontId::CourierNew,
-		.fontSize = 16.f,
-		.color = Color::White,
-		.alignHorizontal = TextAlignHorizontal::Centre,
-		.alignVertical = TextAlignVertical::Middle
-	}));
+	detailsText = panel->addChild(
+			std::make_unique<UIText>(
+					"", TextStyle{
+								.font = FontId::CourierNew,
+								.fontSize = 16.f,
+								.color = Color::White,
+								.alignHorizontal = TextAlignHorizontal::Centre,
+								.alignVertical = TextAlignVertical::Middle}));
 }
 
 bool TransformOperation::updateUI() {
-	if (!Operation::updateUI()) return false;
+	if (!Operation::updateUI())
+		return false;
 	return detailsText != nullptr;
 }
 
@@ -91,7 +95,8 @@ OperationResponse TransformOperation::doProcessEvent(const Event& event) {
 			}
 		}
 	} else if (auto* pointer = std::get_if<PointerEvent>(&event)) {
-		if (!typing && trigger != TriggerType::ActionKey && pointer->id == 0 && (pointer->action == PointerAction::Move || pointer->action == PointerAction::Drag)) {
+		if (!typing && trigger != TriggerType::ActionKey && pointer->id == 0 &&
+			(pointer->action == PointerAction::Move || pointer->action == PointerAction::Drag)) {
 			glm::vec2 newPointerPlanarPosition = ctx.camera.screenToPlanarPosition(pointer->position);
 			updateTransformation(newPointerPlanarPosition);
 			pointerPlanarPosition = newPointerPlanarPosition;

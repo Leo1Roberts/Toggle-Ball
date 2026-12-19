@@ -3,11 +3,11 @@
 #include <ranges>
 
 
-EditorScene::EditorScene(std::unique_ptr<LevelDescriptor> levelToEdit, const std::function<void()>& syncLevelCallback)
-	: level(std::move(levelToEdit)), ball(level->ballDescriptor.get()), syncLevelCallback(syncLevelCallback) {
+EditorScene::EditorScene(std::unique_ptr<LevelDescriptor> levelToEdit, const std::function<void()>& syncLevelCallback) :
+	level(std::move(levelToEdit)), ball(level->ballDescriptor.get()), syncLevelCallback(syncLevelCallback) {
 
-	obstacles.append_range(level->obstacleDescriptors
-		| std::views::transform([](const auto& d) { return EditorObstacle(d.get()); }));
+	obstacles.append_range(
+			level->obstacleDescriptors | std::views::transform([](const auto& d) { return EditorObstacle(d.get()); }));
 	deselectAll();
 
 	currentNode = std::make_shared<UndoNode>(*level, std::make_shared<SelectionUndoNode>(getSelectionState()));
@@ -19,9 +19,8 @@ void EditorScene::update(microseconds dt) {
 	float dt_s = toSeconds(dt);
 	togglePosition.update(dt_s);
 	for (auto& obstacle: obstacles)
-		obstacle.updateKinematicState(togglePosition,
-			demonstrateMotion && obstacle.isSelected() ?
-			(int)(dt_s / PHYSICS_TIMESTEP) : -1);
+		obstacle.updateKinematicState(
+				togglePosition, demonstrateMotion && obstacle.isSelected() ? (int)(dt_s / PHYSICS_TIMESTEP) : -1);
 }
 
 
@@ -35,7 +34,8 @@ void EditorScene::toggle(bool transition) {
 
 
 bool EditorScene::copySelection(std::vector<ObstacleDescriptor>* target) {
-	if (!target) target = &clipboard;
+	if (!target)
+		target = &clipboard;
 	bool anythingIsSelected = false;
 	for (const auto& obstacle: obstacles)
 		if (obstacle.isSelected()) {
@@ -65,19 +65,20 @@ void EditorScene::deleteSelection() {
 	commitLevelChange();
 }
 bool EditorScene::paste(std::vector<ObstacleDescriptor>* source) {
-	if (!source) source = &clipboard;
-	if (source->empty()) return false;
+	if (!source)
+		source = &clipboard;
+	if (source->empty())
+		return false;
 	int originalObstaclesCount = (int)level->obstacleDescriptors.size();
 
-	level->obstacleDescriptors.append_range(
-		*source | std::views::transform([](const auto& clipboardObstacle) {
-			return std::make_unique<ObstacleDescriptor>(clipboardObstacle);
-		})
-	);
+	level->obstacleDescriptors.append_range(*source | std::views::transform([](const auto& clipboardObstacle) {
+		return std::make_unique<ObstacleDescriptor>(clipboardObstacle);
+	}));
 
 	deselectAll();
-	obstacles.append_range(std::span(level->obstacleDescriptors).subspan(originalObstaclesCount)
-		| std::views::transform([](const auto& d) { return EditorObstacle(d.get()); }));
+	obstacles.append_range(
+			std::span(level->obstacleDescriptors).subspan(originalObstaclesCount) |
+			std::views::transform([](const auto& d) { return EditorObstacle(d.get()); }));
 	syncLevelCallback();
 
 	for (int i = (int)obstacles.size() - 1; i >= 0; i--)
@@ -125,12 +126,11 @@ void EditorScene::cancelLevelChange() {
 	syncLevel();
 	syncSelection();
 }
-void EditorScene::cancelSelectionChange() {
-	syncSelection();
-}
+void EditorScene::cancelSelectionChange() { syncSelection(); }
 void EditorScene::commitLevelChange() {
 	if (*level != currentNode->level) {
-		currentNode = std::make_shared<UndoNode>(*level, std::make_shared<SelectionUndoNode>(getSelectionState()), currentNode);
+		currentNode = std::make_shared<UndoNode>(
+				*level, std::make_shared<SelectionUndoNode>(getSelectionState()), currentNode);
 		currentNode->previous->next = currentNode;
 	}
 }
@@ -204,8 +204,8 @@ void EditorScene::syncLevel() {
 
 	ball = EditorBall(level->ballDescriptor.get());
 
-	obstacles.assign_range(level->obstacleDescriptors
-		| std::views::transform([](const auto& d) { return EditorObstacle(d.get()); }));
+	obstacles.assign_range(
+			level->obstacleDescriptors | std::views::transform([](const auto& d) { return EditorObstacle(d.get()); }));
 
 	syncLevelCallback();
 
@@ -220,19 +220,12 @@ void EditorScene::syncSelection() {
 }
 
 bool EditorScene::anythingIsSelected() const {
-	return
-	ball.isSelected() ||
-	std::ranges::any_of(obstacles, &EditorObstacle::isSelected);
+	return ball.isSelected() || std::ranges::any_of(obstacles, &EditorObstacle::isSelected);
 }
 
 SelectionState EditorScene::getSelectionState() const {
-	return {
-		selectionFocus,
-		ball.isSelected(),
-		obstacles
-			| std::views::transform(&EditorObstacle::isSelected)
-			| std::ranges::to<std::vector<bool>>()
-	};
+	return {selectionFocus, ball.isSelected(),
+			obstacles | std::views::transform(&EditorObstacle::isSelected) | std::ranges::to<std::vector<bool>>()};
 }
 void EditorScene::applySelectionState(const SelectionState& state) {
 	selectionFocus = state.focus;

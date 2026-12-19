@@ -17,14 +17,20 @@ struct Rectangle {
 	float& height() { return size.y; }
 	[[nodiscard]] float height() const { return size.y; }
 
-	Rectangle operator*(float scale) const { return { position * scale, size * scale }; }
+	Rectangle operator*(float scale) const { return {position * scale, size * scale}; }
 };
 
 
 enum class Anchor {
-	TopLeft,    TopCentre,    TopRight,
-	CentreLeft, Centre,       CentreRight,
-	BottomLeft, BottomCentre, BottomRight
+	TopLeft,
+	TopCentre,
+	TopRight,
+	CentreLeft,
+	Centre,
+	CentreRight,
+	BottomLeft,
+	BottomCentre,
+	BottomRight
 };
 
 enum class SizingMode { Absolute, Wrap, Stretch };
@@ -32,8 +38,8 @@ enum class SizingMode { Absolute, Wrap, Stretch };
 struct Layout {
 	Anchor anchor = Anchor::TopLeft;
 
-	SizingMode widthMode  = SizingMode::Stretch;
-	float width  = 1.f;
+	SizingMode widthMode = SizingMode::Stretch;
+	float width = 1.f;
 	SizingMode heightMode = SizingMode::Stretch;
 	float height = 1.f;
 

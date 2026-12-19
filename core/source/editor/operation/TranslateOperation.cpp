@@ -6,16 +6,21 @@
 namespace Axis {
 	glm::vec2 X{1.f, 0.f};
 	glm::vec2 Y{0.f, 1.f};
-}
+} // namespace Axis
 
 
 std::optional<glm::vec2> TranslateOperation::keyToTranslationVector(KeyCode key) {
 	switch (key) {
-	case KeyCode::Left:  return glm::vec2(-1.f, 0.f);
-	case KeyCode::Right: return glm::vec2( 1.f, 0.f);
-	case KeyCode::Up:    return glm::vec2( 0.f, 1.f);
-	case KeyCode::Down:  return glm::vec2( 0.f,-1.f);
-	default: return std::nullopt;
+	case KeyCode::Left:
+		return glm::vec2(-1.f, 0.f);
+	case KeyCode::Right:
+		return glm::vec2(1.f, 0.f);
+	case KeyCode::Up:
+		return glm::vec2(0.f, 1.f);
+	case KeyCode::Down:
+		return glm::vec2(0.f, -1.f);
+	default:
+		return std::nullopt;
 	}
 }
 
@@ -32,20 +37,23 @@ std::vector<BindingHint> TranslateOperation::getBindingHints() const {
 }
 
 bool TranslateOperation::updateUI() {
-	if (!TransformOperation::updateUI()) return false;
+	if (!TransformOperation::updateUI())
+		return false;
 
 	std::string text = "Translation ";
 	if (constraint == ConstraintType::None)
 		text += "X: " + floatToString(translation.x, 3, true) + "  Y: " + floatToString(translation.y, 3, true);
 	else {
 		if (constraint == ConstraintType::LocalAxis ||
-		   (constraint == ConstraintType::GlobalAxis && ctx.quickSettings.transform.individually))
+			(constraint == ConstraintType::GlobalAxis && ctx.quickSettings.transform.individually))
 			text += "along local ";
 		else if (constraint == ConstraintType::GlobalAxis)
 			text += "along global ";
 
-		if (baseAxis == Axis::X) text += "X: ";
-		else if (baseAxis == Axis::Y) text += "Y: ";
+		if (baseAxis == Axis::X)
+			text += "X: ";
+		else if (baseAxis == Axis::Y)
+			text += "Y: ";
 
 		if (typing)
 			text += textInput.getValue<const std::string&>();
@@ -59,20 +67,15 @@ bool TranslateOperation::updateUI() {
 }
 
 void TranslateOperation::addGizmos(GizmoRenderer& gizmoRenderer) const {
-	if (constraint == ConstraintType::None) return;
+	if (constraint == ConstraintType::None)
+		return;
 
 	col color = baseAxis == Axis::X ? Color::AxisX : Color::AxisY;
-	gizmoRenderer.addLine(focusedAxisLine, {
-		.primaryColor = color,
-		.width = Settings::Sizes.lineWidth
-	});
+	gizmoRenderer.addLine(focusedAxisLine, {.primaryColor = color, .width = Settings::Sizes.lineWidth});
 
 	color = col(color, 0.3f);
-	for (auto line : otherAxisLines)
-		gizmoRenderer.addLine(line, {
-		.primaryColor = color,
-		.width = Settings::Sizes.lineWidth
-	});
+	for (auto line: otherAxisLines)
+		gizmoRenderer.addLine(line, {.primaryColor = color, .width = Settings::Sizes.lineWidth});
 }
 
 
@@ -91,12 +94,14 @@ OperationResponse TranslateOperation::doProcessEvent(const Event& event) {
 					if (trigger != TriggerType::ActionKey) {
 						setConstraint(Axis::X);
 						return {.consumedEvent = true, .status = OperationStatus::Running};
-					} break;
+					}
+					break;
 				case ActionCode::LockToYAxis:
 					if (trigger != TriggerType::ActionKey) {
 						setConstraint(Axis::Y);
 						return {.consumedEvent = true, .status = OperationStatus::Running};
-					} break;
+					}
+					break;
 				default:;
 					return {.consumedEvent = false, .status = OperationStatus::Running};
 				}
@@ -164,10 +169,11 @@ void TranslateOperation::applyOperation() {
 
 		ball->translateBy(translation, ctx.scene.getCurrentNode()->level.ballDescriptor.get());
 
-		if (ctx.quickSettings.transform.individually && constraint != ConstraintType::None && focus->type != EntityType::Ball)
+		if (ctx.quickSettings.transform.individually && constraint != ConstraintType::None &&
+			focus->type != EntityType::Ball)
 			otherAxisLines.push_back({
-				.point = ball->descriptor->initialPosition,
-				.direction = baseAxis,
+					.point = ball->descriptor->initialPosition,
+					.direction = baseAxis,
 			});
 	}
 
@@ -176,12 +182,14 @@ void TranslateOperation::applyOperation() {
 		if (obstacle.isSelected()) {
 			glm::vec2 individualDirection = direction;
 			if (ctx.quickSettings.transform.individually && trigger != TriggerType::ActionKey) {
-				individualDirection = angleToRotation2D(obstacle.getKinematicState()->getAngle() - focusAngle) * direction;
+				individualDirection =
+						angleToRotation2D(obstacle.getKinematicState()->getAngle() - focusAngle) * direction;
 				translation = individualDirection * magnitude;
 			}
 
-			obstacle.translateBy(translation, ctx.quickSettings.transform.bothStates, ctx.scene.isToggled(),
-				ctx.scene.getCurrentNode()->level.obstacleDescriptors[i].get());
+			obstacle.translateBy(
+					translation, ctx.quickSettings.transform.bothStates, ctx.scene.isToggled(),
+					ctx.scene.getCurrentNode()->level.obstacleDescriptors[i].get());
 
 			obstacle.initKinematicState();
 			obstacle.invalidateDomainMesh();
@@ -189,8 +197,8 @@ void TranslateOperation::applyOperation() {
 			if (ctx.quickSettings.transform.individually && constraint != ConstraintType::None &&
 				!(focus->type == EntityType::Obstacle && i == focus->index))
 				otherAxisLines.push_back({
-					.point = worldToPlanar(obstacle.getKinematicState()->getPosition()),
-					.direction = individualDirection,
+						.point = worldToPlanar(obstacle.getKinematicState()->getPosition()),
+						.direction = individualDirection,
 				});
 		}
 	}
@@ -206,21 +214,26 @@ void TranslateOperation::applyOperation() {
 
 	if (constraint != ConstraintType::None)
 		focusedAxisLine = {
-		.point = focusPos,
-		.direction = direction,
-	};
+				.point = focusPos,
+				.direction = direction,
+		};
 
 	updateUI();
 }
 
 
 void TranslateOperation::setConstraint(glm::vec2 requestedAxis) {
-	if (constraint == ConstraintType::None || (typing && constraint == ConstraintType::LocalAxis && baseAxis == requestedAxis) || (constraint == ConstraintType::GlobalAxis && baseAxis != requestedAxis)) {
+	if (constraint == ConstraintType::None ||
+		(typing && constraint == ConstraintType::LocalAxis && baseAxis == requestedAxis) ||
+		(constraint == ConstraintType::GlobalAxis && baseAxis != requestedAxis)) {
 		constraint = ConstraintType::GlobalAxis;
 		baseAxis = requestedAxis;
 		canStartTyping = true;
-	} else if (ctx.scene.selectionFocus.type == EntityType::Obstacle &&
-		((!ctx.quickSettings.transform.individually && constraint == ConstraintType::GlobalAxis && baseAxis == requestedAxis) || (constraint == ConstraintType::LocalAxis && baseAxis != requestedAxis))) {
+	} else if (
+			ctx.scene.selectionFocus.type == EntityType::Obstacle &&
+			((!ctx.quickSettings.transform.individually && constraint == ConstraintType::GlobalAxis &&
+			  baseAxis == requestedAxis) ||
+			 (constraint == ConstraintType::LocalAxis && baseAxis != requestedAxis))) {
 		constraint = ConstraintType::LocalAxis;
 		baseAxis = requestedAxis;
 		canStartTyping = true;

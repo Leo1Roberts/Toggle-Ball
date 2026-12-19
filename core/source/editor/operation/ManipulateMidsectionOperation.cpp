@@ -7,15 +7,14 @@
 #include "glm/gtx/norm.hpp"
 
 
-ManipulateMidsectionOperation::ManipulateMidsectionOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, int obstacleIndex, glm::vec2 initialHandlePosition) :
-	Operation(ctx, trigger, initialPlanarPosition),
-	obstacleIndex(obstacleIndex),
-	obstacle(ctx.scene.obstacles[obstacleIndex]),
-	initialDescriptor(*obstacle.descriptor),
+ManipulateMidsectionOperation::ManipulateMidsectionOperation(
+		const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, int obstacleIndex,
+		glm::vec2 initialHandlePosition) :
+	Operation(ctx, trigger, initialPlanarPosition), obstacleIndex(obstacleIndex),
+	obstacle(ctx.scene.obstacles[obstacleIndex]), initialDescriptor(*obstacle.descriptor),
 	initialAngle(obstacle.getKinematicState()->getAngle()),
 	initialPosition(worldToPlanar(obstacle.getKinematicState()->getPosition())),
-	initialHandlePosition(initialHandlePosition),
-	cap1(obstacle.getLeftCapPosition()),
+	initialHandlePosition(initialHandlePosition), cap1(obstacle.getLeftCapPosition()),
 	cap2(obstacle.getRightCapPosition()) {
 	if (auto arcSpec = dynamic_cast<ArcSpec*>(initialDescriptor.shape.get()))
 		initialHandleMinusArcRadius = arcSpec->getArcRadius() - length(initialHandlePosition - initialPosition);
@@ -35,14 +34,14 @@ std::optional<Cursor> ManipulateMidsectionOperation::queryCursor() const {
 		angle = -obstacle.getKinematicState()->getAngle();
 	else if (dynamic_cast<ArcSpec*>(obstacle.descriptor->shape.get())) {
 		auto diff = Camera::planarToScreenDirection(
-			pointerPlanarPosition - worldToPlanar(obstacle.getKinematicState()->getPosition()));
+				pointerPlanarPosition - worldToPlanar(obstacle.getKinematicState()->getPosition()));
 		angle = std::atan2(diff.y, diff.x) + glm::half_pi<float>();
 	}
 
 	return Cursor{
-		.style = Cursor::Style::DynamicResize,
-		.dynamic = true,
-		.angle = angle,
+			.style = Cursor::Style::DynamicResize,
+			.dynamic = true,
+			.angle = angle,
 	};
 }
 
@@ -60,15 +59,16 @@ OperationResponse ManipulateMidsectionOperation::doProcessEvent(const Event& eve
 
 
 void ManipulateMidsectionOperation::applyOperation() {
-    auto handle = initialHandlePosition + pointerPlanarPosition - initialPlanarPosition;
+	auto handle = initialHandlePosition + pointerPlanarPosition - initialPlanarPosition;
 
 	glm::vec2 targetPosition = initialPosition;
 	float targetAngle = initialAngle;
 
 	if (changeArcRadius && initialHandleMinusArcRadius) {
 		auto arcSpec = dynamic_cast<ArcSpec*>(initialDescriptor.shape.get());
-		obstacle.descriptor->shape = std::make_unique<ArcSpec>(arcSpec->minorRadius, arcSpec->getArcAngle(),
-			*initialHandleMinusArcRadius + length(handle - initialPosition));
+		obstacle.descriptor->shape = std::make_unique<ArcSpec>(
+				arcSpec->minorRadius, arcSpec->getArcAngle(),
+				*initialHandleMinusArcRadius + length(handle - initialPosition));
 	} else {
 		auto capToCap = cap2 - cap1;
 		float capToCapDistance = glm::length(capToCap);
@@ -82,8 +82,7 @@ void ManipulateMidsectionOperation::applyOperation() {
 			if (hDist < 0.0001f) {
 				if (auto segmentSpec = dynamic_cast<SegmentSpec*>(initialDescriptor.shape.get())) {
 					obstacle.descriptor->shape = std::make_unique<SegmentSpec>(
-						minorRadius, segmentSpec->getLeftLength(), segmentSpec->getRightLength()
-					);
+							minorRadius, segmentSpec->getLeftLength(), segmentSpec->getRightLength());
 					targetPosition = initialPosition;
 					targetAngle = initialAngle;
 				} else {
@@ -120,7 +119,8 @@ void ManipulateMidsectionOperation::applyOperation() {
 			bool isBetween = t >= 0.f && t <= 1.f;
 
 			auto isAlmostStraight = [&] {
-				if (!isBetween) return false;
+				if (!isBetween)
+					return false;
 
 				float h = std::abs(chordOffset);
 				float L = capToCapDistance;
@@ -132,14 +132,12 @@ void ManipulateMidsectionOperation::applyOperation() {
 			if (isAlmostStraight()) {
 				if (auto segmentSpec = dynamic_cast<SegmentSpec*>(initialDescriptor.shape.get())) {
 					obstacle.descriptor->shape = std::make_unique<SegmentSpec>(
-						minorRadius, segmentSpec->getLeftLength(), segmentSpec->getRightLength()
-					);
+							minorRadius, segmentSpec->getLeftLength(), segmentSpec->getRightLength());
 					targetPosition = initialPosition;
 					targetAngle = initialAngle;
 				} else {
 					obstacle.descriptor->shape = std::make_unique<SegmentSpec>(
-						minorRadius, capToCapDistance * 0.5f, capToCapDistance * 0.5f
-					);
+							minorRadius, capToCapDistance * 0.5f, capToCapDistance * 0.5f);
 					targetPosition = capsMidpoint;
 					targetAngle = chordAngle;
 				}
@@ -152,17 +150,14 @@ void ManipulateMidsectionOperation::applyOperation() {
 
 				if (std::abs(D) < 0.0001f) {
 					obstacle.descriptor->shape = std::make_unique<SegmentSpec>(
-						minorRadius, capToCapDistance * 0.5f, capToCapDistance * 0.5f
-					);
+							minorRadius, capToCapDistance * 0.5f, capToCapDistance * 0.5f);
 					targetPosition = capsMidpoint;
 					targetAngle = chordAngle;
 				} else {
 					float mSq = dot(m, m);
 					float c2Sq = dot(capToCap, capToCap);
 					glm::vec2 centreRelative1 = {
-						(capToCap.y * mSq - m.y * c2Sq) / D,
-						(m.x * c2Sq - capToCap.x * mSq) / D
-					};
+							(capToCap.y * mSq - m.y * c2Sq) / D, (m.x * c2Sq - capToCap.x * mSq) / D};
 
 					auto arcCentre = cap1 + centreRelative1;
 					float arcRadius = glm::length(centreRelative1);
@@ -176,10 +171,12 @@ void ManipulateMidsectionOperation::applyOperation() {
 					float aM = std::atan2(vM.y, vM.x);
 
 					float sweep2 = wrapAngle(a2 - a1);
-					if (sweep2 < 0.f) sweep2 += glm::two_pi<float>();
+					if (sweep2 < 0.f)
+						sweep2 += glm::two_pi<float>();
 
 					float sweepM = wrapAngle(aM - a1);
-					if (sweepM < 0.f) sweepM += glm::two_pi<float>();
+					if (sweepM < 0.f)
+						sweepM += glm::two_pi<float>();
 
 					float arcAngle = (sweepM <= sweep2) ? sweep2 : glm::two_pi<float>() - sweep2;
 					float positionOffset = dot(arcCentre - capsMidpoint, normal);
@@ -193,11 +190,13 @@ void ManipulateMidsectionOperation::applyOperation() {
 	}
 
 	auto translatedInitialDescriptor = initialDescriptor;
-	translatedInitialDescriptor.motion->translateBy(targetPosition - initialPosition, true, false, initialDescriptor.motion.get());
+	translatedInitialDescriptor.motion->translateBy(
+			targetPosition - initialPosition, true, false, initialDescriptor.motion.get());
 
 	float angleDiff = wrapAngle(targetAngle - initialAngle);
-	obstacle.rotateBy(angleDiff, angleToRotation2D(angleDiff), glm::vec2(0.f), true, false, true, &translatedInitialDescriptor);
+	obstacle.rotateBy(
+			angleDiff, angleToRotation2D(angleDiff), glm::vec2(0.f), true, false, true, &translatedInitialDescriptor);
 
 	obstacle.initKinematicState();
-    obstacle.invalidateAllMeshes();
+	obstacle.invalidateAllMeshes();
 }

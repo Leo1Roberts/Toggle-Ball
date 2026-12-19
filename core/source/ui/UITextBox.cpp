@@ -3,14 +3,15 @@
 #include "ui/UIContainer.h"
 
 
-UITextBox::UITextBox(const TextInputBuffer::Validator& validator, const TextBoxStyle& bStyle, std::string placeholderText)
-	: UIPanel(bStyle.normalPanel), textBoxStyle(bStyle), inputBuffer(validator), placeholder(std::move(placeholderText)) {
+UITextBox::UITextBox(
+		const TextInputBuffer::Validator& validator, const TextBoxStyle& bStyle, std::string placeholderText) :
+	UIPanel(bStyle.normalPanel), textBoxStyle(bStyle), inputBuffer(validator), placeholder(std::move(placeholderText)) {
 	container = addChild<UIContainer>();
 	container->setHitTestableChildren(false); // Not safe to change - see arrangeChildren()
 	container->setLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
+			.anchor = Anchor::Centre,
+			.widthMode = SizingMode::Wrap,
+			.heightMode = SizingMode::Wrap,
 	});
 
 	highlightContainer = container->addChild<UIContainer>();
@@ -30,25 +31,28 @@ void UITextBox::arrangeChildren(Rectangle innerBounds) {
 	UIPanel::arrangeChildren(innerBounds);
 
 	highlightContainer->clearChildren(); // Only safe because container children are not hit testable
-	for (const auto& highlightRect : textNode->getHighlightRects(inputBuffer.getSelectionStartIndex(), inputBuffer.getSelectionEndIndex())) {
+	for (const auto& highlightRect:
+		 textNode->getHighlightRects(inputBuffer.getSelectionStartIndex(), inputBuffer.getSelectionEndIndex())) {
 		auto highlightNode = highlightContainer->addChild<UIPanel>(textBoxStyle.highlight);
-		highlightNode->setLayout({
-			.anchor = Anchor::TopLeft,
-			.widthMode = SizingMode::Absolute, .width = highlightRect.width(),
-			.heightMode = SizingMode::Absolute, .height = highlightRect.height(),
-			.offset = highlightRect.position
-		});
+		highlightNode->setLayout(
+				{.anchor = Anchor::TopLeft,
+				 .widthMode = SizingMode::Absolute,
+				 .width = highlightRect.width(),
+				 .heightMode = SizingMode::Absolute,
+				 .height = highlightRect.height(),
+				 .offset = highlightRect.position});
 	}
 
 	float cursorWidth = 1.f;
 	glm::vec2 pos = textNode->getCursorPosition(inputBuffer.getCursorIndex());
 	pos.x -= cursorWidth / 2.f;
-	cursorNode->setLayout({
-		.anchor = Anchor::TopLeft,
-		.widthMode = SizingMode::Absolute, .width = cursorWidth,
-		.heightMode = SizingMode::Absolute, .height = textNode->textStyle.fontSize,
-		.offset = pos
-	});
+	cursorNode->setLayout(
+			{.anchor = Anchor::TopLeft,
+			 .widthMode = SizingMode::Absolute,
+			 .width = cursorWidth,
+			 .heightMode = SizingMode::Absolute,
+			 .height = textNode->textStyle.fontSize,
+			 .offset = pos});
 
 	highlightContainer->measure();
 	cursorNode->measure();
@@ -75,8 +79,7 @@ UIResponse UITextBox::processEvent(const Event& event) {
 		return UIResponse::Ignored;
 
 	auto effect = inputBuffer.processEvent(event);
-	if (effect == TextInputEventEffect::Cursor ||
-		effect == TextInputEventEffect::Buffer) {
+	if (effect == TextInputEventEffect::Cursor || effect == TextInputEventEffect::Buffer) {
 		updateText();
 		cursorInactiveTime = 0;
 		if (onTextChangedCallback && effect == TextInputEventEffect::Buffer)
@@ -213,22 +216,38 @@ void UITextBox::updateAppearance() {
 		else
 			state = TextBoxState::Normal;
 	}
-	
+
 	switch (state) {
-	case TextBoxState::Normal:   panelStyle = textBoxStyle.normalPanel;   break;
-	case TextBoxState::Hovered:  panelStyle = textBoxStyle.hoveredPanel;  break;
+	case TextBoxState::Normal:
+		panelStyle = textBoxStyle.normalPanel;
+		break;
+	case TextBoxState::Hovered:
+		panelStyle = textBoxStyle.hoveredPanel;
+		break;
 	case TextBoxState::Pressed:
-	case TextBoxState::Focused:  panelStyle = textBoxStyle.focusedPanel;  break;
-	case TextBoxState::Disabled: panelStyle = textBoxStyle.disabledPanel; break;
+	case TextBoxState::Focused:
+		panelStyle = textBoxStyle.focusedPanel;
+		break;
+	case TextBoxState::Disabled:
+		panelStyle = textBoxStyle.disabledPanel;
+		break;
 	}
 
 	if (textNode) {
 		switch (state) {
-		case TextBoxState::Normal:   textNode->textStyle = textBoxStyle.normalText;   break;
-		case TextBoxState::Hovered:  textNode->textStyle = textBoxStyle.hoveredText;  break;
+		case TextBoxState::Normal:
+			textNode->textStyle = textBoxStyle.normalText;
+			break;
+		case TextBoxState::Hovered:
+			textNode->textStyle = textBoxStyle.hoveredText;
+			break;
 		case TextBoxState::Pressed:
-		case TextBoxState::Focused:  textNode->textStyle = textBoxStyle.focusedText;  break;
-		case TextBoxState::Disabled: textNode->textStyle = textBoxStyle.disabledText; break;
+		case TextBoxState::Focused:
+			textNode->textStyle = textBoxStyle.focusedText;
+			break;
+		case TextBoxState::Disabled:
+			textNode->textStyle = textBoxStyle.disabledText;
+			break;
 		}
 	}
 

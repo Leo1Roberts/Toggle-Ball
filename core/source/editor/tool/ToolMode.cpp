@@ -91,7 +91,9 @@ ToolModeResponse ToolMode::processEvent(const Event& event) {
 								transform->cancel();
 								activeOperation = TransformOperation::makeFromExisting(*actionCode, transform);
 								if (!activeOperation->start(key->chord.modifiers) ||
-									activeOperation->processEvent(PointerEvent(0, pointer0Position, PointerAction::Move)).status != OperationStatus::Running)
+									activeOperation->processEvent(
+														   PointerEvent(0, pointer0Position, PointerAction::Move))
+													.status != OperationStatus::Running)
 									activeOperation.reset();
 
 								return {.consumedEvent = true, .operationChanged = true};
@@ -100,7 +102,9 @@ ToolModeResponse ToolMode::processEvent(const Event& event) {
 						} else
 							return {.consumedEvent = true, .operationChanged = false};
 					}
-					activeOperation = TransformOperation::make(*actionCode, ctx, TriggerType::TriggerKey, ctx.camera.screenToPlanarPosition(pointer0Position));
+					activeOperation = TransformOperation::make(
+							*actionCode, ctx, TriggerType::TriggerKey,
+							ctx.camera.screenToPlanarPosition(pointer0Position));
 					if (!activeOperation->start(key->chord.modifiers))
 						activeOperation.reset();
 					return {.consumedEvent = true, .operationChanged = true};
@@ -110,9 +114,8 @@ ToolModeResponse ToolMode::processEvent(const Event& event) {
 
 			if (TranslateOperation::keyToTranslationVector(key->chord.code)) {
 				activeOperation = std::make_unique<TranslateOperation>(ctx, TriggerType::ActionKey);
-				bool success =
-					activeOperation->start(key->chord.modifiers) &&
-					activeOperation->processEvent(event).status == OperationStatus::Running;
+				bool success = activeOperation->start(key->chord.modifiers) &&
+							   activeOperation->processEvent(event).status == OperationStatus::Running;
 				if (!success)
 					activeOperation.reset();
 				return {.consumedEvent = true, .operationChanged = success};
@@ -159,7 +162,7 @@ ToolModeResponse ToolMode::processObstacleExistenceAction(ActionCode actionCode,
 		if (!activeOperation && ctx.scene.paste()) {
 			auto meanCentre = glm::vec2(0.f);
 			int selectedCount = 0;
-			for (const auto& obstacle : ctx.scene.obstacles)
+			for (const auto& obstacle: ctx.scene.obstacles)
 				if (obstacle.isSelected()) {
 					meanCentre += worldToPlanar(obstacle.getKinematicState()->getPosition());
 					selectedCount++;
@@ -168,14 +171,16 @@ ToolModeResponse ToolMode::processObstacleExistenceAction(ActionCode actionCode,
 
 			activeOperation = std::make_unique<TranslateOperation>(ctx, TriggerType::TriggerKey, meanCentre);
 			if (!activeOperation->start(modifiers) ||
-				activeOperation->processEvent(PointerEvent(0, pointer0Position, PointerAction::Move)).status != OperationStatus::Running)
+				activeOperation->processEvent(PointerEvent(0, pointer0Position, PointerAction::Move)).status !=
+						OperationStatus::Running)
 				activeOperation.reset();
 			return {.consumedEvent = true, .operationChanged = true};
 		}
 		break;
 	case ActionCode::Duplicate:
 		if (!activeOperation && ctx.scene.duplicateSelection()) {
-			activeOperation = std::make_unique<TranslateOperation>(ctx, TriggerType::TriggerKey, ctx.camera.screenToPlanarPosition(pointer0Position));
+			activeOperation = std::make_unique<TranslateOperation>(
+					ctx, TriggerType::TriggerKey, ctx.camera.screenToPlanarPosition(pointer0Position));
 			if (!activeOperation->start(modifiers))
 				activeOperation.reset();
 			return {.consumedEvent = true, .operationChanged = true};
@@ -244,10 +249,8 @@ bool ToolMode::pointedAtBall(glm::vec2 pointerPlanarPosition) const {
 }
 bool ToolMode::pointedAtObstacle(glm::vec2 pointerPlanarPosition) const {
 	auto hitTestBox = SelectBox(pointerPlanarPosition);
-	return std::ranges::any_of(ctx.scene.obstacles,
-		[&hitTestBox](const auto& obstacle) {
-			return obstacle.isInSelectBox(hitTestBox);
-		});
+	return std::ranges::any_of(
+			ctx.scene.obstacles, [&hitTestBox](const auto& obstacle) { return obstacle.isInSelectBox(hitTestBox); });
 }
 bool ToolMode::pointedAtEntity(glm::vec2 pointerPlanarPosition) const {
 	return pointedAtBall(pointerPlanarPosition) || pointedAtObstacle(pointerPlanarPosition);
@@ -256,8 +259,7 @@ bool ToolMode::pointedAtEntity(glm::vec2 pointerPlanarPosition) const {
 
 void ToolMode::performPrimaryAction(const PointerEvent& upEvent) {
 	auto selectOperation = SelectOperation(
-		ctx, TriggerType::Pointer,
-		ctx.camera.screenToPlanarPosition(pointerDownEvent.position), true);
+			ctx, TriggerType::Pointer, ctx.camera.screenToPlanarPosition(pointerDownEvent.position), true);
 	if (selectOperation.start(pointerDownEvent.modifiers)) {
 		selectOperation.finish();
 		selectOperation.commit();

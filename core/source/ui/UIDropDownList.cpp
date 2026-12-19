@@ -47,8 +47,11 @@ public:
 };
 
 
-UIDropDownList::UIDropDownList(const std::vector<std::string>& options, int defaultOption, const DropDownListStyle& style, float gapToList, float optionsSpacing)
-	: UIVerticalList(gapToList, 0.f), selectedOption(defaultOption), keyboardHoveredOption(defaultOption), options(options), dropDownStyle(style) {
+UIDropDownList::UIDropDownList(
+		const std::vector<std::string>& options, int defaultOption, const DropDownListStyle& style, float gapToList,
+		float optionsSpacing) :
+	UIVerticalList(gapToList, 0.f), selectedOption(defaultOption), keyboardHoveredOption(defaultOption),
+	options(options), dropDownStyle(style) {
 	std::string defaultText = (defaultOption >= 0 && defaultOption < options.size()) ? options[defaultOption] : "-";
 
 	mainButton = addChild<DropdownMainButton>(defaultText);
@@ -81,24 +84,25 @@ UIDropDownList::UIDropDownList(const std::vector<std::string>& options, int defa
 
 	UIDropDownList::setLayout(layout);
 	setOptionsListLayout({
-		.anchor = Anchor::TopLeft,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
+			.anchor = Anchor::TopLeft,
+			.widthMode = SizingMode::Wrap,
+			.heightMode = SizingMode::Wrap,
 	});
 	setOptionLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Stretch,
-		.heightMode = SizingMode::Wrap,
+			.anchor = Anchor::Centre,
+			.widthMode = SizingMode::Stretch,
+			.heightMode = SizingMode::Wrap,
 	});
 	setOptionTextLayout({
-		.anchor = Anchor::CentreLeft,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
+			.anchor = Anchor::CentreLeft,
+			.widthMode = SizingMode::Wrap,
+			.heightMode = SizingMode::Wrap,
 	});
 }
 
 void UIDropDownList::selectOption(int option, bool silent) {
-	if (option == selectedOption) return;
+	if (option == selectedOption)
+		return;
 
 	selectedOption = option;
 	mainButton->setText(option >= 0 && option < options.size() ? options[option] : " ");
@@ -110,7 +114,8 @@ void UIDropDownList::selectOption(int option, bool silent) {
 }
 
 void UIDropDownList::setOpen(bool nowOpen) {
-	if (nowOpen == open) return;
+	if (nowOpen == open)
+		return;
 
 	open = nowOpen;
 	optionsPanel->setActive(open);
@@ -149,11 +154,11 @@ void UIDropDownList::setOptionsListLayout(Layout l) {
 	optionsList->setLayout(l);
 }
 void UIDropDownList::setOptionLayout(const Layout& l) {
-	for (const auto& optionButton : optionButtons)
+	for (const auto& optionButton: optionButtons)
 		optionButton->setLayout(l);
 }
 void UIDropDownList::setOptionTextLayout(const Layout& l) {
-	for (const auto& optionButton : optionButtons)
+	for (const auto& optionButton: optionButtons)
 		optionButton->setTextLayout(l);
 }
 
@@ -196,7 +201,7 @@ void UIDropDownList::doUpdate(microseconds dt) {
 		bool mainButtonPressed = mainButton->pressedThisFrame;
 
 		bool optionPressed = false;
-		for (auto* btn : optionButtons) {
+		for (auto* btn: optionButtons) {
 			if (btn->pointerDown) {
 				optionPressed = true;
 				break;
@@ -206,8 +211,7 @@ void UIDropDownList::doUpdate(microseconds dt) {
 		if (mainButtonPressed) {
 			ignoreNextMainButtonTrigger = true;
 			setOpen(false);
-		}
-		else if (!optionPressed)
+		} else if (!optionPressed)
 			setOpen(false);
 	}
 
@@ -221,9 +225,7 @@ void UIDropDownList::updateStyle() {
 	for (int i = 0; i < optionButtons.size(); i++) {
 		auto optionButton = optionButtons[i];
 		optionButton->setButtonStyle(
-			(open ? i == keyboardHoveredOption : i == selectedOption)
-			? dropDownStyle.selectedOption
-			: dropDownStyle.option
-		);
+				(open ? i == keyboardHoveredOption : i == selectedOption) ? dropDownStyle.selectedOption
+																		  : dropDownStyle.option);
 	}
 }

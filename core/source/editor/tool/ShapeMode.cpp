@@ -19,26 +19,28 @@ void ShapeMode::addGizmos(GizmoRenderer& gizmoRenderer) const {
 
 		auto addHandles = [&](const EditorObstacle& obstacle, std::optional<bool> pointedCap) {
 			auto addHandle = [&](glm::vec2 position, col fillColor, col strokeColor) {
-				float radius = std::min(Settings::Sizes.obstacleHandleRadius, gizmoRenderer.planarToUIDistance(obstacle.descriptor->shape->minorRadius));
+				float radius = std::min(
+						Settings::Sizes.obstacleHandleRadius,
+						gizmoRenderer.planarToUIDistance(obstacle.descriptor->shape->minorRadius));
 				PanelStyle style = {
-					.fillColor = fillColor,
-					.strokeColor = strokeColor,
-					.cornerRadius = radius,
-					.strokeWidth = 2.f,
+						.fillColor = fillColor,
+						.strokeColor = strokeColor,
+						.cornerRadius = radius,
+						.strokeWidth = 2.f,
 				};
 				gizmoRenderer.addCircle(position, style);
 			};
 
 			if (pointedCap) {
-				addHandle(*pointedCap ? obstacle.getLeftCapPosition() : obstacle.getRightCapPosition(),
-					{Color::White, 0.8f}, {Color::Black, 0.8f});
-				addHandle(!*pointedCap ? obstacle.getLeftCapPosition() : obstacle.getRightCapPosition(),
-					{Color::White, 0.3f}, {Color::Black, 0.3f});
+				addHandle(
+						*pointedCap ? obstacle.getLeftCapPosition() : obstacle.getRightCapPosition(),
+						{Color::White, 0.8f}, {Color::Black, 0.8f});
+				addHandle(
+						!*pointedCap ? obstacle.getLeftCapPosition() : obstacle.getRightCapPosition(),
+						{Color::White, 0.3f}, {Color::Black, 0.3f});
 			} else {
-				addHandle(obstacle.getLeftCapPosition(),
-					{Color::White, 0.3f}, {Color::Black, 0.3f});
-				addHandle(obstacle.getRightCapPosition(),
-					{Color::White, 0.3f}, {Color::Black, 0.3f});
+				addHandle(obstacle.getLeftCapPosition(), {Color::White, 0.3f}, {Color::Black, 0.3f});
+				addHandle(obstacle.getRightCapPosition(), {Color::White, 0.3f}, {Color::Black, 0.3f});
 			}
 		};
 
@@ -52,26 +54,30 @@ void ShapeMode::addGizmos(GizmoRenderer& gizmoRenderer) const {
 			addHandles(obstacle, std::nullopt);
 
 			if (auto info = getMidsectionHandleInfo(obstacle, pointerPlanarPosition)) {
-				float radius = std::min(Settings::Sizes.obstacleHandleRadius, gizmoRenderer.planarToUIDistance(obstacle.descriptor->shape->minorRadius));
+				float radius = std::min(
+						Settings::Sizes.obstacleHandleRadius,
+						gizmoRenderer.planarToUIDistance(obstacle.descriptor->shape->minorRadius));
 				float opacity = info->pointed ? 0.8f : 0.3f;
-				gizmoRenderer.addSplitCircle(info->position, radius, info->angle, {
-					.fillColor = {Color::White, opacity},
-					.strokeColor = {Color::Black, opacity},
-					.cornerRadius = 0.f,
-					.strokeWidth = 2.f,
-				}, {
-					.fillColor = {Color::White, opacity},
-					.strokeColor = {Color::Black, opacity},
-					.cornerRadius = radius,
-					.strokeWidth = 2.f,
-				});
+				gizmoRenderer.addSplitCircle(
+						info->position, radius, info->angle,
+						{
+								.fillColor = {Color::White, opacity},
+								.strokeColor = {Color::Black, opacity},
+								.cornerRadius = 0.f,
+								.strokeWidth = 2.f,
+						},
+						{
+								.fillColor = {Color::White, opacity},
+								.strokeColor = {Color::Black, opacity},
+								.cornerRadius = radius,
+								.strokeWidth = 2.f,
+						});
 			}
 		}
 
 		for (int i = 0; i < ctx.scene.obstacles.size(); i++) {
 			const auto& obstacle = ctx.scene.obstacles[i];
-			if (obstacle.isSelected() &&
-				!(pointedCapInfo && i == pointedCapInfo->obstacleIndex) &&
+			if (obstacle.isSelected() && !(pointedCapInfo && i == pointedCapInfo->obstacleIndex) &&
 				!(pointedObstacleIndex && i == *pointedObstacleIndex))
 				addHandles(obstacle, std::nullopt);
 		}
@@ -86,11 +92,12 @@ std::optional<Cursor> ShapeMode::queryCursor() const {
 	auto pointerPlanarPosition = ctx.camera.screenToPlanarPosition(pointer0Position);
 	if (!getPointedCapHandleInfo(pointerPlanarPosition)) {
 		if (auto index = getPointedRimIndex(pointerPlanarPosition)) {
-			auto dir = Camera::planarToScreenDirection(ctx.scene.obstacles[*index].getRimProximity(pointerPlanarPosition).direction);
+			auto dir = Camera::planarToScreenDirection(
+					ctx.scene.obstacles[*index].getRimProximity(pointerPlanarPosition).direction);
 			return Cursor{
-				.style = Cursor::Style::DynamicResize,
-				.dynamic = true,
-				.angle = std::atan2(dir.y, dir.x) + glm::half_pi<float>(),
+					.style = Cursor::Style::DynamicResize,
+					.dynamic = true,
+					.angle = std::atan2(dir.y, dir.x) + glm::half_pi<float>(),
 			};
 		}
 	}
@@ -104,7 +111,8 @@ void ShapeMode::performPrimaryAction(const PointerEvent& upEvent) {
 	if (allCapsInfo.empty())
 		ToolMode::performPrimaryAction(upEvent);
 	else if (allCapsInfo.size() == 2) {
-		auto manipulateCapsOperation = ManipulateCapsOperation(ctx, TriggerType::Pointer, pointerPlanarPosition, allCapsInfo);
+		auto manipulateCapsOperation =
+				ManipulateCapsOperation(ctx, TriggerType::Pointer, pointerPlanarPosition, allCapsInfo);
 		if (manipulateCapsOperation.start(pointerDownEvent.modifiers)) {
 			manipulateCapsOperation.finish();
 			if (manipulateCapsOperation.isSmoothJoin())
@@ -129,8 +137,11 @@ std::unique_ptr<Operation> ShapeMode::startDrag(const PointerEvent& dragStartEve
 				obstacle.select();
 				ctx.scene.selectionFocus = {EntityType::Obstacle, capInfo.obstacleIndex};
 
-				auto manipulateCapOperation = std::make_unique<ManipulateCapOperation>(ctx, TriggerType::Pointer, pointerPlanarPosition, capInfo.obstacleIndex, capInfo.leftCap,
-					obstacle.getKinematicState()->getAngle() + obstacle.descriptor->shape->getCapAngle(!capInfo.leftCap), std::vector{EntityReference{EntityType::Obstacle, capInfo.obstacleIndex}});
+				auto manipulateCapOperation = std::make_unique<ManipulateCapOperation>(
+						ctx, TriggerType::Pointer, pointerPlanarPosition, capInfo.obstacleIndex, capInfo.leftCap,
+						obstacle.getKinematicState()->getAngle() +
+								obstacle.descriptor->shape->getCapAngle(!capInfo.leftCap),
+						std::vector{EntityReference{EntityType::Obstacle, capInfo.obstacleIndex}});
 				if (manipulateCapOperation->start(dragStartEvent.modifiers))
 					return manipulateCapOperation;
 			} else {
@@ -138,15 +149,17 @@ std::unique_ptr<Operation> ShapeMode::startDrag(const PointerEvent& dragStartEve
 				ctx.scene.deselectAll();
 
 				bool needNewFocus = true;
-				for (auto info : allCapsInfo) {
+				for (auto info: allCapsInfo) {
 					ctx.scene.obstacles[info.obstacleIndex].select();
 
 					if (needNewFocus && oldFocus.type == EntityType::Obstacle && info.obstacleIndex == oldFocus.index)
 						needNewFocus = false;
 				}
-				ctx.scene.selectionFocus = needNewFocus ? EntityReference{EntityType::Obstacle, allCapsInfo[0].obstacleIndex} : oldFocus;
+				ctx.scene.selectionFocus =
+						needNewFocus ? EntityReference{EntityType::Obstacle, allCapsInfo[0].obstacleIndex} : oldFocus;
 
-				auto manipulateCapsOperation = std::make_unique<ManipulateCapsOperation>(ctx, TriggerType::Pointer, pointerPlanarPosition, allCapsInfo);
+				auto manipulateCapsOperation = std::make_unique<ManipulateCapsOperation>(
+						ctx, TriggerType::Pointer, pointerPlanarPosition, allCapsInfo);
 				if (manipulateCapsOperation->start(dragStartEvent.modifiers))
 					return manipulateCapsOperation;
 			}
@@ -163,7 +176,8 @@ std::unique_ptr<Operation> ShapeMode::startDrag(const PointerEvent& dragStartEve
 			}
 			ctx.scene.selectionFocus = {EntityType::Obstacle, *index};
 
-			auto minorRadiusOperation = std::make_unique<MinorRadiusOperation>(ctx, TriggerType::Pointer, pointerPlanarPosition, minorRadius);
+			auto minorRadiusOperation = std::make_unique<MinorRadiusOperation>(
+					ctx, TriggerType::Pointer, pointerPlanarPosition, minorRadius);
 			if (minorRadiusOperation->start(dragStartEvent.modifiers))
 				return minorRadiusOperation;
 
@@ -179,7 +193,8 @@ std::unique_ptr<Operation> ShapeMode::startDrag(const PointerEvent& dragStartEve
 					obstacle.select();
 					ctx.scene.selectionFocus = {EntityType::Obstacle, *index};
 
-					auto manipulateMidsectionOperation = std::make_unique<ManipulateMidsectionOperation>(ctx, TriggerType::Pointer, pointerPlanarPosition, *index, info->position);
+					auto manipulateMidsectionOperation = std::make_unique<ManipulateMidsectionOperation>(
+							ctx, TriggerType::Pointer, pointerPlanarPosition, *index, info->position);
 					if (manipulateMidsectionOperation->start(dragStartEvent.modifiers))
 						return manipulateMidsectionOperation;
 
@@ -200,8 +215,10 @@ std::unique_ptr<Operation> ShapeMode::startDrag(const PointerEvent& dragStartEve
 		if (auto capInfo = getPointedCapHandleInfo(pointerPlanarPosition)) {
 			const auto& obstacle = ctx.scene.obstacles[capInfo->obstacleIndex];
 			minorRadius = obstacle.descriptor->shape->minorRadius;
-			tangentAngle = wrapAngle(obstacle.getKinematicState()->getAngle() + glm::pi<float>() +
-				(capInfo->leftCap ? obstacle.descriptor->shape->getLeftCapAngle() : obstacle.descriptor->shape->getRightCapAngle()));
+			tangentAngle = wrapAngle(
+					obstacle.getKinematicState()->getAngle() + glm::pi<float>() +
+					(capInfo->leftCap ? obstacle.descriptor->shape->getLeftCapAngle()
+									  : obstacle.descriptor->shape->getRightCapAngle()));
 			sproutingPoint = capInfo->leftCap ? obstacle.getLeftCapPosition() : obstacle.getRightCapPosition();
 		} else if (auto index = ctx.getPointedObstacleIndex(pointerPlanarPosition, true)) {
 			const auto& obstacle = ctx.scene.obstacles[*index];
@@ -213,7 +230,8 @@ std::unique_ptr<Operation> ShapeMode::startDrag(const PointerEvent& dragStartEve
 				}
 			}
 		}
-		auto drawOperation = std::make_unique<DrawOperation>(ctx, TriggerType::Pointer, sproutingPoint, minorRadius, tangentAngle);
+		auto drawOperation =
+				std::make_unique<DrawOperation>(ctx, TriggerType::Pointer, sproutingPoint, minorRadius, tangentAngle);
 		if (drawOperation->start(dragStartEvent.modifiers))
 			return drawOperation;
 	}
@@ -223,15 +241,19 @@ std::unique_ptr<Operation> ShapeMode::startDrag(const PointerEvent& dragStartEve
 
 
 std::optional<CapInfo> ShapeMode::getPointedCapHandleInfo(glm::vec2 pointerPlanarPosition) const {
-	if (auto index = ctx.getTopObstacleIndex([this, pointerPlanarPosition](const auto& obstacle) {
-		float leftCapDistanceSq = length2(pointerPlanarPosition - obstacle.getLeftCapPosition());
-		float rightCapDistanceSq = length2(pointerPlanarPosition - obstacle.getRightCapPosition());
-		float capHandleRadius = std::min(Settings::Sizes.obstacleHandleRadius * ctx.uiToWorldScale, obstacle.descriptor->shape->minorRadius);
-		return std::min(leftCapDistanceSq, rightCapDistanceSq) < capHandleRadius * capHandleRadius;
-	}, true)) {
-		return CapInfo(*index,
-			length2(pointerPlanarPosition - ctx.scene.obstacles[*index].getLeftCapPosition())
-			< length2(pointerPlanarPosition - ctx.scene.obstacles[*index].getRightCapPosition()));
+	if (auto index = ctx.getTopObstacleIndex(
+				[this, pointerPlanarPosition](const auto& obstacle) {
+					float leftCapDistanceSq = length2(pointerPlanarPosition - obstacle.getLeftCapPosition());
+					float rightCapDistanceSq = length2(pointerPlanarPosition - obstacle.getRightCapPosition());
+					float capHandleRadius = std::min(
+							Settings::Sizes.obstacleHandleRadius * ctx.uiToWorldScale,
+							obstacle.descriptor->shape->minorRadius);
+					return std::min(leftCapDistanceSq, rightCapDistanceSq) < capHandleRadius * capHandleRadius;
+				},
+				true)) {
+		return CapInfo(
+				*index, length2(pointerPlanarPosition - ctx.scene.obstacles[*index].getLeftCapPosition()) <
+								length2(pointerPlanarPosition - ctx.scene.obstacles[*index].getRightCapPosition()));
 	}
 	return std::nullopt;
 }
@@ -258,26 +280,30 @@ std::vector<CapInfo> ShapeMode::getAllPointedCapHandlesInfo(glm::vec2 pointerPla
 	return {};
 }
 
-std::optional<ShapeMode::MidsectionHandleInfo> ShapeMode::getMidsectionHandleInfo(const EditorObstacle& obstacle, glm::vec2 pointerPlanarPosition) const {
+std::optional<ShapeMode::MidsectionHandleInfo>
+ShapeMode::getMidsectionHandleInfo(const EditorObstacle& obstacle, glm::vec2 pointerPlanarPosition) const {
 	auto proximityInfo = obstacle.getSpineProximity(pointerPlanarPosition);
 	auto offset = length2(proximityInfo.direction) < 0.00000001f
-		? glm::vec2(0.f)
-		: normalize(proximityInfo.direction) * proximityInfo.distance;
+						  ? glm::vec2(0.f)
+						  : normalize(proximityInfo.direction) * proximityInfo.distance;
 	auto handlePosition = pointerPlanarPosition - offset;
 
 	if (length2(obstacle.getLeftCapPosition() - handlePosition) > 0.00000001f &&
 		length2(obstacle.getRightCapPosition() - handlePosition) > 0.00000001f) {
-		float radius = std::min(Settings::Sizes.obstacleHandleRadius * ctx.uiToWorldScale, obstacle.descriptor->shape->minorRadius);
-		return MidsectionHandleInfo(length2(pointerPlanarPosition - handlePosition) <= radius * radius,
-			handlePosition, std::atan2(offset.y, offset.x));
+		float radius = std::min(
+				Settings::Sizes.obstacleHandleRadius * ctx.uiToWorldScale, obstacle.descriptor->shape->minorRadius);
+		return MidsectionHandleInfo(
+				length2(pointerPlanarPosition - handlePosition) <= radius * radius, handlePosition,
+				std::atan2(offset.y, offset.x));
 	}
 	return std::nullopt;
 }
 
 std::optional<int> ShapeMode::getPointedRimIndex(glm::vec2 pointerPlanarPosition) const {
 	if (auto index = ctx.getTopObstacleIndex([this, pointerPlanarPosition](const EditorObstacle& obstacle) {
-		return std::abs(obstacle.getRimProximity(pointerPlanarPosition).distance) < Settings::Sizes.obstaclePerimeterHitRadius * ctx.uiToWorldScale;
-	})) {
+			return std::abs(obstacle.getRimProximity(pointerPlanarPosition).distance) <
+				   Settings::Sizes.obstaclePerimeterHitRadius * ctx.uiToWorldScale;
+		})) {
 		auto pointedObstacleIndex = ctx.getPointedObstacleIndex(pointerPlanarPosition);
 		if (!pointedObstacleIndex || *pointedObstacleIndex == *index)
 			return index;

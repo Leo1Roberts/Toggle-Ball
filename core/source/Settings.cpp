@@ -11,4 +11,4 @@ namespace Settings {
 		Bindings = std::make_unique<KeyBindings>(AssetManager::loadTextFile("settings/bindings.cfg"));
 		// TODO: load Sizes and Colors from a config file
 	}
-}
+} // namespace Settings

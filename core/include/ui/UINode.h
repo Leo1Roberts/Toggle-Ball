@@ -9,29 +9,24 @@
 #include <vector>
 
 
-enum class UIResponse {
-	Ignored,
-	Consumed,
-	ConsumedNeedsHoverUpdate,
-	RequestConfirm,
-	RequestCancel
-};
+enum class UIResponse { Ignored, Consumed, ConsumedNeedsHoverUpdate, RequestConfirm, RequestCancel };
 
 
 class UIManager;
 
 class UINode : public ICursorProvider {
 	friend UIManager;
+
 public:
 	~UINode() override = default;
 
-	template <typename T>
+	template<typename T>
 	T* addChild(std::unique_ptr<T> child) {
 		T* ptr = child.get();
 		addChildNode(std::move(child));
 		return ptr;
 	}
-	template <typename T, typename... Args>
+	template<typename T, typename... Args>
 	T* addChild(Args&&... args) {
 		return addChild<T>(std::make_unique<T>(std::forward<Args>(args)...));
 	}
@@ -56,9 +51,10 @@ public:
 	virtual UIResponse processEvent(const Event& event) { return UIResponse::Ignored; }
 
 	void update(microseconds dt) {
-		if (!active) return;
+		if (!active)
+			return;
 		doUpdate(dt);
-		for (auto& child : children)
+		for (auto& child: children)
 			child->update(dt);
 	}
 
@@ -69,27 +65,44 @@ public:
 
 	void invalidateLayout() {
 		layoutInvalid = true;
-		if (parent) parent->invalidateLayout();
+		if (parent)
+			parent->invalidateLayout();
 	}
 	void markLayoutValid() {
 		layoutInvalid = false;
-		for (auto& child : children)
+		for (auto& child: children)
 			child->markLayoutValid();
 	}
 
-	void show() { visible = true; invalidateLayout(); }
-	void hide() { visible = false; invalidateLayout(); }
-	void activate() { active = true; invalidateLayout(); }
-	void deactivate() { active = false; invalidateLayout(); }
-	void setActive(bool nowActive) { active = nowActive; invalidateLayout(); }
+	void show() {
+		visible = true;
+		invalidateLayout();
+	}
+	void hide() {
+		visible = false;
+		invalidateLayout();
+	}
+	void activate() {
+		active = true;
+		invalidateLayout();
+	}
+	void deactivate() {
+		active = false;
+		invalidateLayout();
+	}
+	void setActive(bool nowActive) {
+		active = nowActive;
+		invalidateLayout();
+	}
 
-	virtual void setLayout(Layout l) { layout = l; invalidateLayout(); }
+	virtual void setLayout(Layout l) {
+		layout = l;
+		invalidateLayout();
+	}
 	void setHitTestable(bool canBeHit) { hitTestable = canBeHit; }
 	void setHitTestableChildren(bool canBeHit) { hitTestableChildren = canBeHit; }
 
-	void setChangeFocusCallback(const std::function<bool(UINode*, bool)>& callback) {
-		changeFocusCallback = callback;
-	}
+	void setChangeFocusCallback(const std::function<bool(UINode*, bool)>& callback) { changeFocusCallback = callback; }
 
 	[[nodiscard]] const Layout& getLayout() const { return layout; }
 	[[nodiscard]] glm::vec2 getMeasuredSize() const { return measuredSize; }

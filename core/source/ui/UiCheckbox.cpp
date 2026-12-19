@@ -1,7 +1,6 @@
 #include "ui/UICheckbox.h"
 
-UICheckbox::UICheckbox(const CheckboxStyle& style, State initialState)
-	: state(initialState), checkboxStyle(style) {
+UICheckbox::UICheckbox(const CheckboxStyle& style, State initialState) : state(initialState), checkboxStyle(style) {
 	setOnTrigger([this] {
 		state = state == State::Checked ? State::Unchecked : State::Checked;
 		updateStyle();

@@ -9,9 +9,7 @@
 namespace AssetManager {
 #if defined(PLATFORM_ANDROID)
 	static AAssetManager* androidAssetManager = nullptr;
-	void init(AAssetManager* mgr) {
-		androidAssetManager = mgr;
-	}
+	void init(AAssetManager* mgr) { androidAssetManager = mgr; }
 #elif defined(PLATFORM_DESKTOP)
 	constexpr std::string_view ASSETS_PATH = ASSETS_PATH_MACRO;
 #endif
@@ -20,7 +18,8 @@ namespace AssetManager {
 		std::vector<byte> buffer;
 
 #if defined(PLATFORM_ANDROID)
-		if (!androidAssetManager) return buffer;
+		if (!androidAssetManager)
+			return buffer;
 
 		AAsset* asset = AAssetManager_open(androidAssetManager, path.c_str(), AASSET_MODE_BUFFER);
 		if (asset) {
@@ -30,9 +29,8 @@ namespace AssetManager {
 				std::vector<byte> rawBuffer;
 				rawBuffer.resize(size);
 				AAsset_read(asset, rawBuffer.data(), size);
-				buffer = rawBuffer
-				         | std::views::filter([](byte b) { return (char)b != '\r'; })
-				         | std::ranges::to<std::vector<byte>>();
+				buffer = rawBuffer | std::views::filter([](byte b) { return (char)b != '\r'; }) |
+						 std::ranges::to<std::vector<byte>>();
 			} else {
 				buffer.resize(size);
 				AAsset_read(asset, buffer.data(), size);
@@ -44,7 +42,8 @@ namespace AssetManager {
 #elif defined(PLATFORM_DESKTOP)
 		std::string fullPath = std::string(ASSETS_PATH) + path;
 
-		if (std::ifstream file(fullPath, type == FileType::Binary ? std::ios::binary | std::ios::ate : std::ios::ate); file.is_open()) {
+		if (std::ifstream file(fullPath, type == FileType::Binary ? std::ios::binary | std::ios::ate : std::ios::ate);
+			file.is_open()) {
 			const std::streamsize size = file.tellg();
 			file.seekg(0, std::ios::beg);
 
@@ -108,7 +107,7 @@ namespace AssetManager {
 				std::string fileName = fName;
 
 				if (fileName.length() > extension.length() &&
-				    fileName.compare(fileName.length() - extension.length(), extension.length(), extension) == 0) {
+					fileName.compare(fileName.length() - extension.length(), extension.length(), extension) == 0) {
 
 					// Strip the extension out before returning
 					fileList.push_back(fileName.substr(0, fileName.length() - extension.length()));
@@ -130,14 +129,15 @@ namespace AssetManager {
 	}
 
 
-	std::string findAvailableFileName(const std::string& directory, const std::string& desiredName, const std::string& extension) {
+	std::string
+	findAvailableFileName(const std::string& directory, const std::string& desiredName, const std::string& extension) {
 #if defined(PLATFORM_ANDROID)
 		return "";
 #else
 		auto existingNames = getFileList(directory, extension);
 
 		bool exactMatchFound = false;
-		for (const auto& existingName : existingNames)
+		for (const auto& existingName: existingNames)
 			if (existingName == desiredName) {
 				exactMatchFound = true;
 				break;
@@ -149,7 +149,7 @@ namespace AssetManager {
 		int maxNumber = 0;
 		auto prefix = desiredName + " ";
 
-		for (const auto& existingName : existingNames)
+		for (const auto& existingName: existingNames)
 			if (existingName.starts_with(prefix)) {
 				auto suffix = existingName.substr(prefix.length());
 				if (!suffix.empty() && std::ranges::all_of(suffix, isdigit))

@@ -6,17 +6,13 @@
 #include "ui/UIText.h"
 
 
-enum class TextBoxState {
-	Normal,
-	Hovered,
-	Pressed,
-	Focused,
-	Disabled
-};
+enum class TextBoxState { Normal, Hovered, Pressed, Focused, Disabled };
 
 class UITextBox : public UIPanel {
 public:
-	explicit UITextBox(const TextInputBuffer::Validator& validator, const TextBoxStyle& bStyle = {}, std::string placeholderText = "");
+	explicit UITextBox(
+			const TextInputBuffer::Validator& validator, const TextBoxStyle& bStyle = {},
+			std::string placeholderText = "");
 
 	void setInitialText(const std::string& text);
 	void setOnFocusGained(const std::function<void()>& callback) { onFocusGainedCallback = callback; }
@@ -35,11 +31,19 @@ public:
 	glm::vec2 measure() override;
 	void arrangeChildren(Rectangle innerBounds) override;
 
-	void disable() { state = TextBoxState::Disabled; updateAppearance(); }
-	void enable() { state = TextBoxState::Normal; updateAppearance(); }
+	void disable() {
+		state = TextBoxState::Disabled;
+		updateAppearance();
+	}
+	void enable() {
+		state = TextBoxState::Normal;
+		updateAppearance();
+	}
 
-	template <typename T>
-	T getValue() const { return inputBuffer.getValue<T>(); }
+	template<typename T>
+	T getValue() const {
+		return inputBuffer.getValue<T>();
+	}
 
 	[[nodiscard]] bool isEmpty() const { return inputBuffer.isEmpty(); }
 	[[nodiscard]] bool isFocusable() const override { return isVisible() && isActive(); }

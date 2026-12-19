@@ -25,13 +25,16 @@ struct VertexArrayDeleter {
 	void operator()(GLsizei n, const GLuint* ids) const { glDeleteVertexArrays(n, ids); }
 };
 
-template <typename T, typename Deleter>
+template<typename T, typename Deleter>
 class GLHandle {
 public:
 	GLHandle() = default;
 	explicit GLHandle(T id) : id(id) {}
 
-	~GLHandle() { if (id) Deleter{}(1, &id); }
+	~GLHandle() {
+		if (id)
+			Deleter{}(1, &id);
+	}
 
 	GLHandle(const GLHandle&) = delete;
 	GLHandle& operator=(const GLHandle&) = delete;
@@ -39,7 +42,8 @@ public:
 	GLHandle(GLHandle&& other) noexcept : id(other.id) { other.id = 0; }
 	GLHandle& operator=(GLHandle&& other) noexcept {
 		if (this != &other) {
-			if (id) Deleter{}(1, &id);
+			if (id)
+				Deleter{}(1, &id);
 			id = other.id;
 			other.id = 0;
 		}

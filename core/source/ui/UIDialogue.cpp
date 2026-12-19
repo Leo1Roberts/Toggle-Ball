@@ -4,14 +4,15 @@
 
 
 UIDialogue::UIDialogue() {
-	panelStyle = { .fillColor = {Color::Black, 0.2f} };
+	panelStyle = {.fillColor = {Color::Black, 0.2f}};
 	dialogue = addChild<DialogueBox>(Theme::DarkCard);
-	dialogue->setLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Absolute, .width  = 400.f,
-		.heightMode = SizingMode::Absolute, .height = 300.f,
-		.padding = {15.f, 20.f}
-	});
+	dialogue->setLayout(
+			{.anchor = Anchor::Centre,
+			 .widthMode = SizingMode::Absolute,
+			 .width = 400.f,
+			 .heightMode = SizingMode::Absolute,
+			 .height = 300.f,
+			 .padding = {15.f, 20.f}});
 
 	initialised = true;
 }

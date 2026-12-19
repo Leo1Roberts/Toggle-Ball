@@ -10,8 +10,7 @@
 
 class GameObstacle {
 public:
-	explicit GameObstacle(const ObstacleDescriptor* descriptor) :
-		descriptor(descriptor) {
+	explicit GameObstacle(const ObstacleDescriptor* descriptor) : descriptor(descriptor) {
 		reset();
 		descriptor->generateObstacleMesh(mesh);
 	}
@@ -29,8 +28,12 @@ public:
 	}
 	void stepKinematicState(const Smoother& smoother);
 
-	bool collideWithLeftCap(GameBall& ball) const { return collideWithCap(ball, planarToWorld(descriptor->shape->getLeftCap())); }
-	bool collideWithRightCap(GameBall& ball) const { return collideWithCap(ball, planarToWorld(descriptor->shape->getRightCap())); }
+	bool collideWithLeftCap(GameBall& ball) const {
+		return collideWithCap(ball, planarToWorld(descriptor->shape->getLeftCap()));
+	}
+	bool collideWithRightCap(GameBall& ball) const {
+		return collideWithCap(ball, planarToWorld(descriptor->shape->getRightCap()));
+	}
 	bool collideWithMidsection(GameBall& ball) const;
 	bool notifyOfContactWithBall(const GameBall& ball);
 
@@ -38,10 +41,12 @@ public:
 	[[nodiscard]] const ObstacleKinematicState* getKinematicState() const { return &kinematicState; }
 	[[nodiscard]] const Mesh<ObjectVertex>* getMesh() const { return &mesh; }
 	[[nodiscard]] PlaneDescriptor getLeftCapDividingPlane() const {
-		return getCapDividingPlane(planarToWorld(descriptor->shape->getLeftCap()), descriptor->shape->getLeftCapAngle());
+		return getCapDividingPlane(
+				planarToWorld(descriptor->shape->getLeftCap()), descriptor->shape->getLeftCapAngle());
 	}
 	[[nodiscard]] PlaneDescriptor getRightCapDividingPlane() const {
-		return getCapDividingPlane(planarToWorld(descriptor->shape->getRightCap()), descriptor->shape->getRightCapAngle());
+		return getCapDividingPlane(
+				planarToWorld(descriptor->shape->getRightCap()), descriptor->shape->getRightCapAngle());
 	}
 
 private:

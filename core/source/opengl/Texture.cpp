@@ -18,8 +18,8 @@ Texture::Texture(const std::string& path, bool monochrome, bool saveData) {
 	int channels;
 	int desiredChannels = monochrome ? STBI_grey : STBI_rgb_alpha;
 
-	unsigned char* rawData = stbi_load_from_memory(buffer.data(), (int)buffer.size(),
-	                                            &width, &height, &channels, desiredChannels);
+	unsigned char* rawData =
+			stbi_load_from_memory(buffer.data(), (int)buffer.size(), &width, &height, &channels, desiredChannels);
 	if (!rawData) {
 		unbind();
 		buffer.clear();
@@ -47,4 +47,4 @@ namespace Textures {
 		white = std::make_unique<Texture>("textures/white.png");
 		basketball = std::make_unique<Texture>("textures/basketball.png");
 	}
-}
+} // namespace Textures

@@ -26,7 +26,9 @@ const glm::vec3 sunDirection = normalize(glm::vec3(2, 2, 3));
 static glm::vec3 viewSunDirection;
 
 
-EditorScreen::EditorScreen(std::unique_ptr<LevelDescriptor> levelToEdit, const std::function<void()>& testLevelCallback, const std::function<void()>& openLevelCallback) :
+EditorScreen::EditorScreen(
+		std::unique_ptr<LevelDescriptor> levelToEdit, const std::function<void()>& testLevelCallback,
+		const std::function<void()>& openLevelCallback) :
 	openLevelCallback(openLevelCallback), scene(std::move(levelToEdit), [this] { updateEphemeralMeshes(); }) {
 	camera.reset(scene.level->arenaWidth, scene.level->arenaHeight);
 	viewUpDirection = camera.getWorldToViewRotationMatrix() * upDirection;
@@ -35,84 +37,76 @@ EditorScreen::EditorScreen(std::unique_ptr<LevelDescriptor> levelToEdit, const s
 	auto layout = uiManager.addNode<UIVerticalList>(0.f, 0.f);
 
 	auto menuBar = layout->addChild<UIPanel>(Theme::DarkPanel);
-	menuBar->setLayout({
-		.anchor = Anchor::TopCentre,
-		.widthMode  = SizingMode::Stretch,
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(4.f)
-	});
+	menuBar->setLayout(
+			{.anchor = Anchor::TopCentre,
+			 .widthMode = SizingMode::Stretch,
+			 .heightMode = SizingMode::Wrap,
+			 .padding = glm::vec2(4.f)});
 
 	auto menuContent = menuBar->addChild<UIHorizontalList>(3.f, 0.f);
 	menuContent->setLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
+			.anchor = Anchor::Centre,
+			.widthMode = SizingMode::Wrap,
+			.heightMode = SizingMode::Wrap,
 	});
 
 	auto openButton = menuContent->addChild<UIButton>("Open", Theme::MenuBarButton);
-	openButton->setLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.padding = {6.f, 4.f}
-	});
+	openButton->setLayout(
+			{.anchor = Anchor::Centre,
+			 .widthMode = SizingMode::Wrap,
+			 .heightMode = SizingMode::Wrap,
+			 .padding = {6.f, 4.f}});
 	openButton->setTextLayout({
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
+			.widthMode = SizingMode::Wrap,
+			.heightMode = SizingMode::Wrap,
 	});
 	openButton->setOnTrigger([this] { requestOpenLevel(); });
 
 	auto levelNameContainer = menuContent->addChild<UIHorizontalList>(0.f, 0.f);
-	levelNameContainer->setLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.margin = {7.f, 0.f}
-	});
+	levelNameContainer->setLayout(
+			{.anchor = Anchor::Centre,
+			 .widthMode = SizingMode::Wrap,
+			 .heightMode = SizingMode::Wrap,
+			 .margin = {7.f, 0.f}});
 
 	unsavedIndicator = levelNameContainer->addChild<UIText>("*", Theme::DiscreetTextBox.normalText);
-	unsavedIndicator->setLayout({
-		.widthMode = SizingMode::Wrap,
-		.heightMode = SizingMode::Stretch
-	});
+	unsavedIndicator->setLayout({.widthMode = SizingMode::Wrap, .heightMode = SizingMode::Stretch});
 
-	auto levelName = levelNameContainer->addChild<UITextBox>(TextInputBuffer::File, Theme::DiscreetTextBox, "[Unnamed]");
+	auto levelName =
+			levelNameContainer->addChild<UITextBox>(TextInputBuffer::File, Theme::DiscreetTextBox, "[Unnamed]");
 	levelName->setValueProvider([this] { return scene.level->name; });
 	levelName->setOnConfirm([this](const UITextBox& tb) {
 		const auto& newName = tb.getValue<const std::string&>();
 		if (!newName.empty() && newName != scene.level->name)
 			scene.renameLevelFile(newName);
 	});
-	levelName->setLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.padding = {4.f, 0.f}
-	});
+	levelName->setLayout(
+			{.anchor = Anchor::Centre,
+			 .widthMode = SizingMode::Wrap,
+			 .heightMode = SizingMode::Wrap,
+			 .padding = {4.f, 0.f}});
 
 	auto saveButton = menuContent->addChild<UIButton>("Save", Theme::MenuBarButton);
-	saveButton->setLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.padding = {6.f, 4.f}
-	});
+	saveButton->setLayout(
+			{.anchor = Anchor::Centre,
+			 .widthMode = SizingMode::Wrap,
+			 .heightMode = SizingMode::Wrap,
+			 .padding = {6.f, 4.f}});
 	saveButton->setTextLayout({
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
+			.widthMode = SizingMode::Wrap,
+			.heightMode = SizingMode::Wrap,
 	});
 	saveButton->setOnTrigger([this] { scene.saveLevel(); });
 
 	auto saveAsButton = menuContent->addChild<UIButton>("Save as", Theme::MenuBarButton);
-	saveAsButton->setLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.padding = {6.f, 4.f}
-	});
+	saveAsButton->setLayout(
+			{.anchor = Anchor::Centre,
+			 .widthMode = SizingMode::Wrap,
+			 .heightMode = SizingMode::Wrap,
+			 .padding = {6.f, 4.f}});
 	saveAsButton->setTextLayout({
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
+			.widthMode = SizingMode::Wrap,
+			.heightMode = SizingMode::Wrap,
 	});
 	saveAsButton->setOnTrigger([this] { saveAs(); });
 
@@ -121,69 +115,68 @@ EditorScreen::EditorScreen(std::unique_ptr<LevelDescriptor> levelToEdit, const s
 
 	auto mainArea = subLayout->addChild<UIVerticalList>(0.f, 0.f);
 
-	auto statusBar = mainArea->addChild<UIPanel>(
-		PanelStyle{
+	auto statusBar = mainArea->addChild<UIPanel>(PanelStyle{
 			.fillColor = {24, 26, 32, 150},
-		});
-	statusBar->setLayout({
-		.anchor = Anchor::TopCentre,
-		.widthMode  = SizingMode::Stretch,
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(4.f)
 	});
+	statusBar->setLayout(
+			{.anchor = Anchor::TopCentre,
+			 .widthMode = SizingMode::Stretch,
+			 .heightMode = SizingMode::Wrap,
+			 .padding = glm::vec2(4.f)});
 
 
 	auto toolbar = statusBar->addChild<UIContainer>();
-	toolbar->setLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(4.f)
-	});
+	toolbar->setLayout(
+			{.anchor = Anchor::Centre,
+			 .widthMode = SizingMode::Wrap,
+			 .heightMode = SizingMode::Wrap,
+			 .padding = glm::vec2(4.f)});
 
 	auto settingsList = toolbar->addChild<UIHorizontalList>(20.f, 0.f);
-	settingsList->setLayout({
-		.anchor = Anchor::Centre,
-		.widthMode = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(4.f)
-	});
+	settingsList->setLayout(
+			{.anchor = Anchor::Centre,
+			 .widthMode = SizingMode::Wrap,
+			 .heightMode = SizingMode::Wrap,
+			 .padding = glm::vec2(4.f)});
 
-	auto addEditorQuickSetting = [&settingsList](const std::string& settingName, const std::vector<std::string>& options, bool* target) {
-		auto setting = settingsList->addChild<UIHorizontalList>(8.f, 0.f);
-		setting->setLayout({
-			.anchor = Anchor::Centre,
-			.widthMode = SizingMode::Wrap,
-			.heightMode = SizingMode::Wrap,
-		});
+	auto addEditorQuickSetting =
+			[&settingsList](const std::string& settingName, const std::vector<std::string>& options, bool* target) {
+				auto setting = settingsList->addChild<UIHorizontalList>(8.f, 0.f);
+				setting->setLayout({
+						.anchor = Anchor::Centre,
+						.widthMode = SizingMode::Wrap,
+						.heightMode = SizingMode::Wrap,
+				});
 
-		auto label = setting->addChild<UIText>(settingName, TextStyle{
-			.fontSize = 16.f,
-			.color = Color::LightGrey,
-			.alignVertical = TextAlignVertical::Middle,
-		});
-		label->setLayout({
-			.widthMode = SizingMode::Wrap,
-		});
+				auto label = setting->addChild<UIText>(
+						settingName, TextStyle{
+											 .fontSize = 16.f,
+											 .color = Color::LightGrey,
+											 .alignVertical = TextAlignVertical::Middle,
+									 });
+				label->setLayout({
+						.widthMode = SizingMode::Wrap,
+				});
 
-		auto segmentedControl = setting->addChild<UISegmentedControl>(options, false, Theme::PrimarySegmentedControl, 0.f);
-		segmentedControl->setLayout({
-			.anchor = Anchor::Centre,
-			.widthMode = SizingMode::Wrap,
-			.heightMode = SizingMode::Wrap,
-		});
-		segmentedControl->setOptionLayout({
-			.widthMode = SizingMode::Absolute, .width = 60.f,
-			.heightMode = SizingMode::Wrap,
-			.padding = glm::vec2(4.f)
-		});
-		segmentedControl->setOptionTextLayout({
-			.anchor = Anchor::Centre,
-			.heightMode = SizingMode::Wrap,
-		});
-		segmentedControl->setOnSelectedOptionChange([target](int selected) { *target = selected; });
-		segmentedControl->setValueProvider([target] { return *target; });
-	};
+				auto segmentedControl =
+						setting->addChild<UISegmentedControl>(options, false, Theme::PrimarySegmentedControl, 0.f);
+				segmentedControl->setLayout({
+						.anchor = Anchor::Centre,
+						.widthMode = SizingMode::Wrap,
+						.heightMode = SizingMode::Wrap,
+				});
+				segmentedControl->setOptionLayout(
+						{.widthMode = SizingMode::Absolute,
+						 .width = 60.f,
+						 .heightMode = SizingMode::Wrap,
+						 .padding = glm::vec2(4.f)});
+				segmentedControl->setOptionTextLayout({
+						.anchor = Anchor::Centre,
+						.heightMode = SizingMode::Wrap,
+				});
+				segmentedControl->setOnSelectedOptionChange([target](int selected) { *target = selected; });
+				segmentedControl->setValueProvider([target] { return *target; });
+			};
 
 	addEditorQuickSetting("Transform state", {"Single", "Dual"}, &quickSettings.transform.bothStates);
 	addEditorQuickSetting("Transform mode", {"Group", "Individual"}, &quickSettings.transform.individually);
@@ -194,49 +187,34 @@ EditorScreen::EditorScreen(std::unique_ptr<LevelDescriptor> levelToEdit, const s
 	operationUI = viewportUI->addChild<UIContainer>();
 
 	auto propertiesPanel = subLayout->addChild<UIPanel>(Theme::DarkPanel);
-	propertiesPanel->setLayout({
-		.widthMode  = SizingMode::Absolute, .width = 300.f,
-		.heightMode = SizingMode::Stretch
-	});
+	propertiesPanel->setLayout({.widthMode = SizingMode::Absolute, .width = 300.f, .heightMode = SizingMode::Stretch});
 	auto propertiesList = propertiesPanel->addChild<UIVerticalList>(10.f);
-	propertiesList->setLayout({ .padding = glm::vec2(10.f) });
+	propertiesList->setLayout({.padding = glm::vec2(10.f)});
 
 
 	auto levelAndBallPropertiesPanel = propertiesList->addChild<UIPanel>(Theme::DarkCard);
-	levelAndBallPropertiesPanel->setLayout({
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(10.f)
-	});
+	levelAndBallPropertiesPanel->setLayout({.heightMode = SizingMode::Wrap, .padding = glm::vec2(10.f)});
 	auto levelAndBallProperties = levelAndBallPropertiesPanel->addChild<UIVerticalList>(5.f, 0.f);
-	levelAndBallProperties->setLayout({ .heightMode = SizingMode::Wrap });
+	levelAndBallProperties->setLayout({.heightMode = SizingMode::Wrap});
 	auto levelAndBallPropertiesTitle = levelAndBallProperties->addChild<UIText>("LEVEL", Theme::SubtleTitle);
-	levelAndBallPropertiesTitle->setLayout({
-		.widthMode = SizingMode::Stretch,
-		.heightMode = SizingMode::Wrap,
-		.margin = {5.f, 0.f}
-	});
+	levelAndBallPropertiesTitle->setLayout(
+			{.widthMode = SizingMode::Stretch, .heightMode = SizingMode::Wrap, .margin = {5.f, 0.f}});
 	auto levelAndBallPropertiesList = levelAndBallProperties->addChild<UIVerticalList>(5.f, 0.f);
-	levelAndBallPropertiesList->setLayout({ .heightMode = SizingMode::Wrap });
+	levelAndBallPropertiesList->setLayout({.heightMode = SizingMode::Wrap});
 
 	auto makeListItem = [this](const std::string& labelText, float* property) {
-		auto item =  std::make_unique<UIHorizontalList>(10.f, 0.f);
+		auto item = std::make_unique<UIHorizontalList>(10.f, 0.f);
 		item->setLayout({
-			.widthMode  = SizingMode::Stretch,
-			.heightMode = SizingMode::Wrap,
+				.widthMode = SizingMode::Stretch,
+				.heightMode = SizingMode::Wrap,
 		});
 
-		auto label = item->addChild<UIText>(labelText,
-			TextStyle{
-				.color = Color::LightGrey,
-				.alignVertical = TextAlignVertical::Middle
-			});
-		label->setLayout({ .margin = {5.f, 0.f} });
+		auto label = item->addChild<UIText>(
+				labelText, TextStyle{.color = Color::LightGrey, .alignVertical = TextAlignVertical::Middle});
+		label->setLayout({.margin = {5.f, 0.f}});
 
 		auto textField = item->addChild<UITextBox>(TextInputBuffer::Float, Theme::TechnicalTextBox, "-");
-		textField->setLayout({
-			.heightMode = SizingMode::Wrap,
-			.padding = {0.f, 10.f}
-		});
+		textField->setLayout({.heightMode = SizingMode::Wrap, .padding = {0.f, 10.f}});
 		textField->setOnTextChange([this, property](const UITextBox& tb) {
 			if (auto value = tb.getValue<std::optional<float>>())
 				*property = *value;
@@ -250,9 +228,7 @@ EditorScreen::EditorScreen(std::unique_ptr<LevelDescriptor> levelToEdit, const s
 				scene.commitLevelChange();
 		});
 		textField->setOnCancel([this](const UITextBox&) { scene.cancelLevelChange(); });
-		textField->setValueProvider([property] {
-			return floatToString(*property, 3);
-		});
+		textField->setValueProvider([property] { return floatToString(*property, 3); });
 
 		return item;
 	};
@@ -265,111 +241,109 @@ EditorScreen::EditorScreen(std::unique_ptr<LevelDescriptor> levelToEdit, const s
 
 
 	auto obstacleMotionPropertiesPanel = propertiesList->addChild<UIPanel>(Theme::DarkCard);
-	obstacleMotionPropertiesPanel->setLayout({
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(10.f)
-	});
+	obstacleMotionPropertiesPanel->setLayout({.heightMode = SizingMode::Wrap, .padding = glm::vec2(10.f)});
 	auto obstacleMotionProperties = obstacleMotionPropertiesPanel->addChild<UIVerticalList>(5.f, 0.f);
-	obstacleMotionProperties->setLayout({ .heightMode = SizingMode::Wrap });
+	obstacleMotionProperties->setLayout({.heightMode = SizingMode::Wrap});
 	auto obstacleMotionPropertiesTitle = obstacleMotionProperties->addChild<UIText>("MOTION", Theme::SubtleTitle);
-	obstacleMotionPropertiesTitle->setLayout({
-		.widthMode = SizingMode::Stretch,
-		.heightMode = SizingMode::Wrap,
-		.margin = {5.f, 0.f}
-	});
+	obstacleMotionPropertiesTitle->setLayout(
+			{.widthMode = SizingMode::Stretch, .heightMode = SizingMode::Wrap, .margin = {5.f, 0.f}});
 	obstacleMotionPropertiesList = obstacleMotionProperties->addChild<UIVerticalList>(5.f, 0.f);
-	obstacleMotionPropertiesList->setLayout({ .heightMode = SizingMode::Wrap });
+	obstacleMotionPropertiesList->setLayout({.heightMode = SizingMode::Wrap});
 
 
 	auto obstacleShapePropertiesPanel = propertiesList->addChild<UIPanel>(Theme::DarkCard);
-	obstacleShapePropertiesPanel->setLayout({
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(10.f)
-	});
+	obstacleShapePropertiesPanel->setLayout({.heightMode = SizingMode::Wrap, .padding = glm::vec2(10.f)});
 	auto obstacleShapeProperties = obstacleShapePropertiesPanel->addChild<UIVerticalList>(5.f, 0.f);
-	obstacleShapeProperties->setLayout({ .heightMode = SizingMode::Wrap });
+	obstacleShapeProperties->setLayout({.heightMode = SizingMode::Wrap});
 	auto obstacleShapePropertiesTitle = obstacleShapeProperties->addChild<UIText>("SHAPE", Theme::SubtleTitle);
-	obstacleShapePropertiesTitle->setLayout({
-		.widthMode = SizingMode::Stretch,
-		.heightMode = SizingMode::Wrap,
-		.margin = {5.f, 0.f}
-	});
+	obstacleShapePropertiesTitle->setLayout(
+			{.widthMode = SizingMode::Stretch, .heightMode = SizingMode::Wrap, .margin = {5.f, 0.f}});
 	obstacleShapePropertiesList = obstacleShapeProperties->addChild<UIVerticalList>(5.f, 0.f);
-	obstacleShapePropertiesList->setLayout({ .heightMode = SizingMode::Wrap });
+	obstacleShapePropertiesList->setLayout({.heightMode = SizingMode::Wrap});
 
-	auto helpBar = mainArea->addChild(std::make_unique<UIPanel>(
-		PanelStyle{
-			.fillColor = {24, 26, 32, 150},
-		}));
+	auto helpBar = mainArea->addChild(
+			std::make_unique<UIPanel>(PanelStyle{
+					.fillColor = {24, 26, 32, 150},
+			}));
 	helpBar->setLayout({
-		.anchor = Anchor::BottomCentre,
-		.widthMode  = SizingMode::Stretch,
-		.heightMode = SizingMode::Wrap,
+			.anchor = Anchor::BottomCentre,
+			.widthMode = SizingMode::Stretch,
+			.heightMode = SizingMode::Wrap,
 	});
 
 	bindingHints = helpBar->addChild(std::make_unique<UIHorizontalList>(10.f, 0.f));
 	bindingHints->setLayout({
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(5.f),
+			.heightMode = SizingMode::Wrap,
+			.padding = glm::vec2(5.f),
 	});
 
 
-	auto stateToggle = statusBar->addChild<UIToggle>(scene.isToggled(),
-		ToggleStyle{
-			.normalTrackOff = PanelStyle{ .fillColor = Color::StateA, .cornerRadius = std::numeric_limits<float>::max() },
-			.hoveredTrackOff = PanelStyle{ .fillColor = Color::StateAHovered, .cornerRadius = std::numeric_limits<float>::max() },
-			.normalTrackOn = PanelStyle{ .fillColor = Color::StateB, .cornerRadius = std::numeric_limits<float>::max() },
-			.hoveredTrackOn = PanelStyle{ .fillColor = Color::StateBHovered, .cornerRadius = std::numeric_limits<float>::max() },
-			.handle = PanelStyle{ .fillColor = Color::White,  .cornerRadius = std::numeric_limits<float>::max() }
-		});
-	stateToggle->setLayout({
-		.anchor = Anchor::CentreLeft,
-		.widthMode  = SizingMode::Absolute, .width = 60.f,
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(5.f),
-		.margin = glm::vec2(5.f)
-	});
+	auto stateToggle = statusBar->addChild<UIToggle>(
+			scene.isToggled(),
+			ToggleStyle{
+					.normalTrackOff =
+							PanelStyle{.fillColor = Color::StateA, .cornerRadius = std::numeric_limits<float>::max()},
+					.hoveredTrackOff =
+							PanelStyle{
+									.fillColor = Color::StateAHovered,
+									.cornerRadius = std::numeric_limits<float>::max()},
+					.normalTrackOn =
+							PanelStyle{.fillColor = Color::StateB, .cornerRadius = std::numeric_limits<float>::max()},
+					.hoveredTrackOn =
+							PanelStyle{
+									.fillColor = Color::StateBHovered,
+									.cornerRadius = std::numeric_limits<float>::max()},
+					.handle =
+							PanelStyle{.fillColor = Color::White, .cornerRadius = std::numeric_limits<float>::max()}});
+	stateToggle->setLayout(
+			{.anchor = Anchor::CentreLeft,
+			 .widthMode = SizingMode::Absolute,
+			 .width = 60.f,
+			 .heightMode = SizingMode::Wrap,
+			 .padding = glm::vec2(5.f),
+			 .margin = glm::vec2(5.f)});
 	stateToggle->setHandleLayout({
-		.widthMode  = SizingMode::Absolute, .width  = 20.f,
-		.heightMode = SizingMode::Absolute, .height = 20.f,
+			.widthMode = SizingMode::Absolute,
+			.width = 20.f,
+			.heightMode = SizingMode::Absolute,
+			.height = 20.f,
 	});
 	stateToggle->setOnToggle([this](bool, byte mods) { scene.toggle(!(mods & MOD_CTRL)); });
 	stateToggle->setValueProvider([this] { return scene.getTogglePosition(); });
 
 	auto testButton = statusBar->addChild<UIButton>("Test level", Theme::SecondaryOutline);
-	testButton->setLayout({
-		.anchor = Anchor::CentreRight,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.padding = {8.f, 6.f},
-		.margin = glm::vec2(5.f)
-	});
+	testButton->setLayout(
+			{.anchor = Anchor::CentreRight,
+			 .widthMode = SizingMode::Wrap,
+			 .heightMode = SizingMode::Wrap,
+			 .padding = {8.f, 6.f},
+			 .margin = glm::vec2(5.f)});
 	testButton->setOnTrigger(testLevelCallback);
 
-	auto modeSelector = viewportUI->addChild<UIDropDownList>(std::vector<std::string>{"Transform Mode", "Shape Mode"}, 0, Theme::PrimaryDropDownList, 2.f, 5.f);
-	modeSelector->setLayout({
-		.anchor = Anchor::TopLeft,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(8.f),
-		.margin = glm::vec2(10.f)
-	});
+	auto modeSelector = viewportUI->addChild<UIDropDownList>(
+			std::vector<std::string>{"Transform Mode", "Shape Mode"}, 0, Theme::PrimaryDropDownList, 2.f, 5.f);
+	modeSelector->setLayout(
+			{.anchor = Anchor::TopLeft,
+			 .widthMode = SizingMode::Wrap,
+			 .heightMode = SizingMode::Wrap,
+			 .padding = glm::vec2(8.f),
+			 .margin = glm::vec2(10.f)});
 	modeSelector->setOptionsListLayout({
-		.anchor = Anchor::TopLeft,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(5.f),
+			.anchor = Anchor::TopLeft,
+			.widthMode = SizingMode::Wrap,
+			.heightMode = SizingMode::Wrap,
+			.padding = glm::vec2(5.f),
 	});
 	modeSelector->setOptionLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Stretch,
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(5.f),
+			.anchor = Anchor::Centre,
+			.widthMode = SizingMode::Stretch,
+			.heightMode = SizingMode::Wrap,
+			.padding = glm::vec2(5.f),
 	});
 	modeSelector->setOptionTextLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
+			.anchor = Anchor::Centre,
+			.widthMode = SizingMode::Wrap,
+			.heightMode = SizingMode::Wrap,
 	});
 	modeSelector->setOnSelectedOptionChange([this](int selected) {
 		switch (selected) {
@@ -428,13 +402,15 @@ void EditorScreen::processEvent(const Event& event) {
 					currentMode->commitActiveOperation();
 					scene.undo();
 					updateDynamicUI();
-				} return;
+				}
+				return;
 			case ActionCode::Redo:
 				if (key->action == KeyAction::Down || key->action == KeyAction::Repeat) {
 					currentMode->cancelActiveOperation();
 					scene.redo();
 					updateDynamicUI();
-				} return;
+				}
+				return;
 			case ActionCode::ToggleTransformBothStates:
 				if (key->action == KeyAction::Down) {
 					quickSettings.transform.bothStates = !quickSettings.transform.bothStates;
@@ -503,7 +479,8 @@ void EditorScreen::processEvent(const Event& event) {
 			if (pointer->button == PointerButton::Tertiary) {
 				panning = true;
 				camera.startPan(pointer->position);
-			} break;
+			}
+			break;
 		case PointerAction::Move:
 		case PointerAction::Drag:
 			if (panning)
@@ -527,9 +504,7 @@ void EditorScreen::processEvent(const Event& event) {
 	}
 }
 
-bool EditorScreen::canQuit() {
-	return scene.isSaved();
-}
+bool EditorScreen::canQuit() { return scene.isSaved(); }
 
 
 void EditorScreen::update(microseconds dt) {
@@ -553,11 +528,7 @@ void EditorScreen::update(microseconds dt) {
 }
 
 
-constexpr glm::mat3 backgroundRotation = {
-	0, 0, -1,
-	0, 1, 0,
-	1, 0, 0
-};
+constexpr glm::mat3 backgroundRotation = {0, 0, -1, 0, 1, 0, 1, 0, 0};
 
 void EditorScreen::render() {
 	Shaders::object->use();
@@ -572,10 +543,9 @@ void EditorScreen::render() {
 #if defined(PLATFORM_DESKTOP)
 	glEnable(GL_FRAMEBUFFER_SRGB);
 #endif
-	drawObject(Meshes::plane.get(), Textures::white.get(),
-			   {-1.f, 0, scene.level->arenaHeight / 2.f},
-			   backgroundRotation,
-			   {scene.level->arenaHeight, scene.level->arenaWidth, 1.f});
+	drawObject(
+			Meshes::plane.get(), Textures::white.get(), {-1.f, 0, scene.level->arenaHeight / 2.f}, backgroundRotation,
+			{scene.level->arenaHeight, scene.level->arenaWidth, 1.f});
 #if defined(PLATFORM_DESKTOP)
 	glDisable(GL_FRAMEBUFFER_SRGB);
 #endif
@@ -594,7 +564,8 @@ void EditorScreen::render() {
 			float depth = ((float)i - (float)scene.obstacles.size()) / (float)scene.obstacles.size();
 			glm::vec3 position = {depth, obstacle.getDomainPosition()};
 			glm::mat4 worldMatrix = buildScaledWorldMatrix(glm::mat3(1.f), position);
-			Shaders::outline->setMat4("uProjectionFull", camera.getProjectionMatrix() * camera.getViewMatrix() * worldMatrix);
+			Shaders::outline->setMat4(
+					"uProjectionFull", camera.getProjectionMatrix() * camera.getViewMatrix() * worldMatrix);
 
 			obstacle.getDomainMesh(uiToWorldScale)->draw();
 		}
@@ -609,9 +580,9 @@ void EditorScreen::render() {
 	for (auto& obstacle: scene.obstacles) {
 		Shaders::object->setFloat("uAlpha", getObstacleOpacity(obstacle));
 
-		drawObject(obstacle.getObstacleMesh(), Textures::white.get(),
-				   obstacle.getKinematicState()->getPosition(),
-				   obstacle.getKinematicState()->getRotation());
+		drawObject(
+				obstacle.getObstacleMesh(), Textures::white.get(), obstacle.getKinematicState()->getPosition(),
+				obstacle.getKinematicState()->getRotation());
 	}
 #if defined(PLATFORM_DESKTOP)
 	glDisable(GL_SAMPLE_SHADING);
@@ -619,9 +590,9 @@ void EditorScreen::render() {
 	glDisable(GL_BLEND);
 
 	glDepthFunc(GL_ALWAYS);
-	drawObject(Meshes::ball.get(), scene.ball.getTexture(),
-			   planarToWorld(scene.ball.descriptor->initialPosition),
-			   glm::mat3(1));
+	drawObject(
+			Meshes::ball.get(), scene.ball.getTexture(), planarToWorld(scene.ball.descriptor->initialPosition),
+			glm::mat3(1));
 #if defined(PLATFORM_DESKTOP)
 	glDisable(GL_FRAMEBUFFER_SRGB);
 #endif
@@ -633,7 +604,8 @@ void EditorScreen::render() {
 
 	for (int i = 0; i < scene.obstacles.size(); i++) {
 		auto& obstacle = scene.obstacles[i];
-		if (obstacle.isSelected() && (i != scene.selectionFocus.index || scene.selectionFocus.type != EntityType::Obstacle)) {
+		if (obstacle.isSelected() &&
+			(i != scene.selectionFocus.index || scene.selectionFocus.type != EntityType::Obstacle)) {
 			glm::vec4 outlineColor = Color::Selected;
 			outlineColor.a *= getObstacleOpacity(obstacle);
 			Shaders::outline->setVec4("uOutlineColor", outlineColor);
@@ -661,8 +633,11 @@ void EditorScreen::render() {
 			outlineColor = Color::Selected;
 		Shaders::outline->setVec4("uOutlineColor", outlineColor);
 
-		glm::mat4 worldMatrix = buildScaledWorldMatrix(glm::mat3(1.f), planarToWorld(scene.level->ballDescriptor->initialPosition), planarToWorld(glm::vec2(scene.ball.getOutlineRadius())));
-		Shaders::outline->setMat4("uProjectionFull", camera.getProjectionMatrix() * camera.getViewMatrix() * worldMatrix);
+		glm::mat4 worldMatrix = buildScaledWorldMatrix(
+				glm::mat3(1.f), planarToWorld(scene.level->ballDescriptor->initialPosition),
+				planarToWorld(glm::vec2(scene.ball.getOutlineRadius())));
+		Shaders::outline->setMat4(
+				"uProjectionFull", camera.getProjectionMatrix() * camera.getViewMatrix() * worldMatrix);
 
 		Meshes::ball->draw();
 	}
@@ -682,15 +657,16 @@ float EditorScreen::getObstacleOpacity(const EditorObstacle& obstacle) const { /
 	float opacity = 1.f;
 
 	auto motionSpec = obstacle.descriptor->motion.get();
-	if (dynamic_cast<OscillatingPositionSpec*>(motionSpec) ||
-	    dynamic_cast<OscillatingAngleSpec*>(motionSpec))
+	if (dynamic_cast<OscillatingPositionSpec*>(motionSpec) || dynamic_cast<OscillatingAngleSpec*>(motionSpec))
 		// Includes a small period where the obstacle is completely invisible
 		opacity = std::clamp(2.5f * std::abs(0.5f - scene.getTogglePosition()) - 0.2f, 0.f, 1.f);
 
 	return opacity;
 }
 
-void EditorScreen::drawObject(const Mesh<ObjectVertex>* model, const Texture* texture, glm::vec3 position, const glm::mat3& rotation, glm::vec3 scale) const {
+void EditorScreen::drawObject(
+		const Mesh<ObjectVertex>* model, const Texture* texture, glm::vec3 position, const glm::mat3& rotation,
+		glm::vec3 scale) const {
 	auto worldMatrix = buildScaledWorldMatrix(rotation, position, scale);
 
 	auto bodyToView = camera.getViewMatrix() * worldMatrix;
@@ -704,7 +680,8 @@ void EditorScreen::drawObject(const Mesh<ObjectVertex>* model, const Texture* te
 }
 
 void EditorScreen::drawObstacleOutline(EditorObstacle& obstacle) const {
-	auto worldMatrix = buildScaledWorldMatrix(obstacle.getKinematicState()->getRotation(), obstacle.getKinematicState()->getPosition());
+	auto worldMatrix = buildScaledWorldMatrix(
+			obstacle.getKinematicState()->getRotation(), obstacle.getKinematicState()->getPosition());
 	Shaders::outline->setMat4("uProjectionFull", camera.getProjectionMatrix() * camera.getViewMatrix() * worldMatrix);
 	obstacle.getOutlineMesh(uiToWorldScale)->draw();
 }
@@ -713,7 +690,7 @@ void EditorScreen::drawObstacleOutline(EditorObstacle& obstacle) const {
 void EditorScreen::updateEphemeralMeshes() {
 	uiToWorldScale = uiManager.getScale() * camera.getHalfHeight() * 2.f / (float)height;
 	scene.ball.updateOutlineRadius(uiToWorldScale);
-	for (auto& obstacle : scene.obstacles)
+	for (auto& obstacle: scene.obstacles)
 		obstacle.invalidateEphemeralMeshes();
 }
 
@@ -745,7 +722,7 @@ void EditorScreen::updateObstacleMotionPropertiesList() {
 
 	bool anySelectedObstacles = false;
 	std::vector<IMotionSpec::PropertyDescriptor> commonProperties;
-	for (const auto& obstacle : scene.obstacles)
+	for (const auto& obstacle: scene.obstacles)
 		if (obstacle.isSelected()) {
 			const auto& properties = obstacle.descriptor->motion->getPropertyDescriptors();
 
@@ -753,9 +730,11 @@ void EditorScreen::updateObstacleMotionPropertiesList() {
 				commonProperties = properties;
 			else {
 				std::erase_if(commonProperties, [&](const auto& property) {
-					return std::ranges::find(properties, property) == properties.end(); });
+					return std::ranges::find(properties, property) == properties.end();
+				});
 
-				if (commonProperties.empty()) break;
+				if (commonProperties.empty())
+					break;
 			}
 
 			anySelectedObstacles = true;
@@ -767,31 +746,32 @@ void EditorScreen::updateObstacleMotionPropertiesList() {
 		for (int i = 0; i < (int)IMotionSpec::Type::COUNT; i++)
 			types.push_back(IMotionSpec::getTypeName((IMotionSpec::Type)i));
 
-		auto motionOptionsList = obstacleMotionPropertiesList->addChild<UIDropDownList>(types, -1, Theme::PrimaryDropDownList);
+		auto motionOptionsList =
+				obstacleMotionPropertiesList->addChild<UIDropDownList>(types, -1, Theme::PrimaryDropDownList);
 		motionOptionsList->setLayout({
-			.widthMode  = SizingMode::Stretch,
-			.heightMode = SizingMode::Wrap,
-			.padding = glm::vec2(8.f),
+				.widthMode = SizingMode::Stretch,
+				.heightMode = SizingMode::Wrap,
+				.padding = glm::vec2(8.f),
 		});
 		motionOptionsList->setOptionsListLayout({
-			.anchor = Anchor::Centre,
-			.widthMode  = SizingMode::Stretch,
-			.heightMode = SizingMode::Wrap,
+				.anchor = Anchor::Centre,
+				.widthMode = SizingMode::Stretch,
+				.heightMode = SizingMode::Wrap,
 		});
 		motionOptionsList->setOptionLayout({
-			.anchor = Anchor::Centre,
-			.widthMode  = SizingMode::Stretch,
-			.heightMode = SizingMode::Wrap,
-			.padding = glm::vec2(5.f),
+				.anchor = Anchor::Centre,
+				.widthMode = SizingMode::Stretch,
+				.heightMode = SizingMode::Wrap,
+				.padding = glm::vec2(5.f),
 		});
 		motionOptionsList->setOptionTextLayout({
-			.anchor = Anchor::Centre,
-			.widthMode  = SizingMode::Wrap,
-			.heightMode = SizingMode::Wrap,
+				.anchor = Anchor::Centre,
+				.widthMode = SizingMode::Wrap,
+				.heightMode = SizingMode::Wrap,
 		});
 		motionOptionsList->setOnSelectedOptionChange([this](int selected) {
 			if (selected >= 0 && selected < (int)IMotionSpec::Type::COUNT) {
-				for (auto& obstacle : scene.obstacles)
+				for (auto& obstacle: scene.obstacles)
 					if (obstacle.isSelected())
 						obstacle.changeMotion((IMotionSpec::Type)selected, scene.isToggled());
 				scene.commitLevelChange();
@@ -800,7 +780,7 @@ void EditorScreen::updateObstacleMotionPropertiesList() {
 		});
 		motionOptionsList->setValueProvider([this] {
 			std::optional<IMotionSpec::Type> commonType = std::nullopt;
-			for (const auto& obstacle : scene.obstacles)
+			for (const auto& obstacle: scene.obstacles)
 				if (obstacle.isSelected()) {
 					auto type = obstacle.descriptor->motion->getType();
 					if (!commonType)
@@ -814,11 +794,11 @@ void EditorScreen::updateObstacleMotionPropertiesList() {
 		});
 	}
 
-	for (const auto& propertyDescriptor : commonProperties) {
+	for (const auto& propertyDescriptor: commonProperties) {
 		auto item = obstacleMotionPropertiesList->addChild<UIHorizontalList>(10.f, 0.f);
 		item->setLayout({
-			.widthMode  = SizingMode::Stretch,
-			.heightMode = SizingMode::Wrap,
+				.widthMode = SizingMode::Stretch,
+				.heightMode = SizingMode::Wrap,
 		});
 
 		col labelColor = Color::LightGrey;
@@ -827,19 +807,14 @@ void EditorScreen::updateObstacleMotionPropertiesList() {
 		else if (propertyDescriptor.associatedState == IMotionSpec::State::B)
 			labelColor = Color::StateB;
 
-		auto label = item->addChild<UIText>(IMotionSpec::getPropertyName(propertyDescriptor.property),
-			TextStyle{
-				.color = labelColor,
-				.alignVertical = TextAlignVertical::Middle
-			});
-		label->setLayout({ .margin = {5.f, 0.f} });
+		auto label = item->addChild<UIText>(
+				IMotionSpec::getPropertyName(propertyDescriptor.property),
+				TextStyle{.color = labelColor, .alignVertical = TextAlignVertical::Middle});
+		label->setLayout({.margin = {5.f, 0.f}});
 
 		auto textField = item->addChild<UITextBox>(TextInputBuffer::Float, Theme::TechnicalTextBox, "-");
-		textField->setLayout({
-			.widthMode  = SizingMode::Stretch,
-			.heightMode = SizingMode::Wrap,
-			.padding = {0.f, 10.f}
-		});
+		textField->setLayout(
+				{.widthMode = SizingMode::Stretch, .heightMode = SizingMode::Wrap, .padding = {0.f, 10.f}});
 		textField->setOnFocusGained([this, propertyDescriptor] {
 			switch (propertyDescriptor.property) {
 			case IMotionSpec::Property::AngularSpeed:
@@ -850,7 +825,7 @@ void EditorScreen::updateObstacleMotionPropertiesList() {
 		});
 		textField->setOnTextChange([this, propertyDescriptor](const UITextBox& tb) {
 			if (auto value = tb.getValue<std::optional<float>>()) {
-				for (auto& obstacle : scene.obstacles)
+				for (auto& obstacle: scene.obstacles)
 					if (obstacle.isSelected())
 						obstacle.setMotionProperty(*value, propertyDescriptor);
 			} else
@@ -869,7 +844,7 @@ void EditorScreen::updateObstacleMotionPropertiesList() {
 		});
 		textField->setValueProvider([this, propertyDescriptor] {
 			std::optional<float> value = std::nullopt;
-			for (const auto& obstacle : scene.obstacles)
+			for (const auto& obstacle: scene.obstacles)
 				if (obstacle.isSelected()) {
 					auto v = obstacle.getMotionProperty(propertyDescriptor);
 					if (!value)
@@ -887,25 +862,24 @@ void EditorScreen::updateObstacleMotionPropertiesList() {
 	if (anySelectedObstacles) {
 		auto item = obstacleMotionPropertiesList->addChild<UIHorizontalList>(10.f, 0.f);
 		item->setLayout({
-			.anchor = Anchor::Centre,
-			.widthMode  = SizingMode::Wrap,
-			.heightMode = SizingMode::Wrap,
+				.anchor = Anchor::Centre,
+				.widthMode = SizingMode::Wrap,
+				.heightMode = SizingMode::Wrap,
 		});
 
-		auto label = item->addChild<UIText>("Goal obstacle",
-			TextStyle{
-				.color = Color::LightGrey,
-				.alignVertical = TextAlignVertical::Middle
-			});
-		label->setLayout({ .widthMode = SizingMode::Wrap });
+		auto label = item->addChild<UIText>(
+				"Goal obstacle", TextStyle{.color = Color::LightGrey, .alignVertical = TextAlignVertical::Middle});
+		label->setLayout({.widthMode = SizingMode::Wrap});
 
 		auto checkbox = item->addChild<UICheckbox>(Theme::PrimaryCheckbox);
 		checkbox->setLayout({
-			.widthMode  = SizingMode::Absolute, .width  = 25.f,
-			.heightMode = SizingMode::Absolute, .height = 25.f,
+				.widthMode = SizingMode::Absolute,
+				.width = 25.f,
+				.heightMode = SizingMode::Absolute,
+				.height = 25.f,
 		});
 		checkbox->setOnCheckChange([this](bool goal) {
-			for (auto& obstacle : scene.obstacles)
+			for (auto& obstacle: scene.obstacles)
 				if (obstacle.isSelected()) {
 					obstacle.descriptor->setIsGoal(goal);
 					obstacle.invalidateAllMeshes();
@@ -915,12 +889,14 @@ void EditorScreen::updateObstacleMotionPropertiesList() {
 		checkbox->setValueProvider([this] {
 			std::optional<UICheckbox::State> goalCheckboxState = std::nullopt;
 
-			for (const auto& obstacle : scene.obstacles)
+			for (const auto& obstacle: scene.obstacles)
 				if (obstacle.isSelected()) {
 					if (!goalCheckboxState)
-						goalCheckboxState = obstacle.descriptor->isGoal() ? UICheckbox::State::Checked : UICheckbox::State::Unchecked;
+						goalCheckboxState = obstacle.descriptor->isGoal() ? UICheckbox::State::Checked
+																		  : UICheckbox::State::Unchecked;
 					else if (goalCheckboxState != UICheckbox::State::Indeterminate) {
-						auto state = obstacle.descriptor->isGoal() ? UICheckbox::State::Checked : UICheckbox::State::Unchecked;
+						auto state = obstacle.descriptor->isGoal() ? UICheckbox::State::Checked
+																   : UICheckbox::State::Unchecked;
 						if (state != goalCheckboxState)
 							goalCheckboxState = UICheckbox::State::Indeterminate;
 					}
@@ -937,27 +913,22 @@ void EditorScreen::updateObstacleShapePropertiesList() {
 	uiManager.removeAllChildrenOfNode(obstacleShapePropertiesList);
 
 	auto addItem = [this](AbstractShapeSpec::Property property,
-		const std::function<void(const UITextBox&)>& onTextChange,
-		const std::function<std::string()>& valueProvider) {
+						  const std::function<void(const UITextBox&)>& onTextChange,
+						  const std::function<std::string()>& valueProvider) {
 		auto item = obstacleShapePropertiesList->addChild<UIHorizontalList>(10.f, 0.f);
 		item->setLayout({
-			.widthMode  = SizingMode::Stretch,
-			.heightMode = SizingMode::Wrap,
+				.widthMode = SizingMode::Stretch,
+				.heightMode = SizingMode::Wrap,
 		});
 
-		auto label = item->addChild<UIText>(AbstractShapeSpec::getPropertyName(property),
-			TextStyle{
-				.color = Color::LightGrey,
-				.alignVertical = TextAlignVertical::Middle
-			});
-		label->setLayout({ .margin = {5.f, 0.f} });
+		auto label = item->addChild<UIText>(
+				AbstractShapeSpec::getPropertyName(property),
+				TextStyle{.color = Color::LightGrey, .alignVertical = TextAlignVertical::Middle});
+		label->setLayout({.margin = {5.f, 0.f}});
 
 		auto textField = item->addChild<UITextBox>(TextInputBuffer::Float, Theme::TechnicalTextBox, "-");
-		textField->setLayout({
-			.widthMode  = SizingMode::Stretch,
-			.heightMode = SizingMode::Wrap,
-			.padding = {0.f, 10.f}
-		});
+		textField->setLayout(
+				{.widthMode = SizingMode::Stretch, .heightMode = SizingMode::Wrap, .padding = {0.f, 10.f}});
 		textField->setOnTextChange(onTextChange);
 		textField->setOnConfirm([this](const UITextBox& tb) {
 			if (tb.isEmpty())
@@ -974,7 +945,7 @@ void EditorScreen::updateObstacleShapePropertiesList() {
 	};
 
 	std::vector<AbstractShapeSpec::Property> commonProperties;
-	for (const auto& obstacle : scene.obstacles)
+	for (const auto& obstacle: scene.obstacles)
 		if (obstacle.isSelected()) {
 			auto properties = obstacle.descriptor->shape->getProperties();
 
@@ -982,22 +953,24 @@ void EditorScreen::updateObstacleShapePropertiesList() {
 				commonProperties = properties;
 			else {
 				std::erase_if(commonProperties, [&](const auto& property) {
-					return std::ranges::find(properties, property) == properties.end(); });
+					return std::ranges::find(properties, property) == properties.end();
+				});
 
-				if (commonProperties.size() == 1) break;
+				if (commonProperties.size() == 1)
+					break;
 			}
 		}
 	if (commonProperties.empty())
 		commonProperties.push_back(AbstractShapeSpec::Property::MinorRadius);
 
-	for (const auto property : commonProperties) {
+	for (const auto property: commonProperties) {
 		std::function<void(const UITextBox&)> onTextChange;
 		std::function<std::string()> valueProvider;
 
 		if (property == AbstractShapeSpec::Property::MinorRadius) {
 			onTextChange = [this, property](const UITextBox& tb) {
 				if (auto value = tb.getValue<std::optional<float>>()) {
-					for (auto& obstacle : scene.obstacles)
+					for (auto& obstacle: scene.obstacles)
 						if (obstacle.isSelected())
 							obstacle.setShapeProperty(*value, property);
 
@@ -1009,7 +982,7 @@ void EditorScreen::updateObstacleShapePropertiesList() {
 			valueProvider = [this, property] {
 				bool anySelectedObstacles = false;
 				std::optional value = shapeMode.minorRadius;
-				for (const auto& obstacle : scene.obstacles)
+				for (const auto& obstacle: scene.obstacles)
 					if (obstacle.isSelected()) {
 						auto v = obstacle.getShapeProperty(property);
 						if (!anySelectedObstacles)
@@ -1027,7 +1000,7 @@ void EditorScreen::updateObstacleShapePropertiesList() {
 		} else {
 			onTextChange = [this, property](const UITextBox& tb) {
 				if (auto value = tb.getValue<std::optional<float>>()) {
-					for (auto& obstacle : scene.obstacles)
+					for (auto& obstacle: scene.obstacles)
 						if (obstacle.isSelected())
 							obstacle.setShapeProperty(*value, property);
 				} else
@@ -1036,7 +1009,7 @@ void EditorScreen::updateObstacleShapePropertiesList() {
 
 			valueProvider = [this, property] {
 				std::optional<float> value = std::nullopt;
-				for (const auto& obstacle : scene.obstacles)
+				for (const auto& obstacle: scene.obstacles)
 					if (obstacle.isSelected()) {
 						auto v = obstacle.getShapeProperty(property);
 						if (!value)
@@ -1060,34 +1033,30 @@ void EditorScreen::updateObstacleShapePropertiesList() {
 
 void EditorScreen::saveAs() {
 	auto dialogue = uiManager.addNode<UIDialogue>();
-	dialogue->setLayout({
-		.widthMode  = SizingMode::Absolute, .width = 400.f,
-		.heightMode = SizingMode::Wrap,
-		.padding = {15.f, 20.f}
-	});
+	dialogue->setLayout(
+			{.widthMode = SizingMode::Absolute,
+			 .width = 400.f,
+			 .heightMode = SizingMode::Wrap,
+			 .padding = {15.f, 20.f}});
 
 	auto content = dialogue->addChild<UIVerticalList>(20.f, 0.f);
 	content->setLayout({
-		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Stretch,
-		.heightMode = SizingMode::Wrap,
+			.anchor = Anchor::Centre,
+			.widthMode = SizingMode::Stretch,
+			.heightMode = SizingMode::Wrap,
 	});
 
-	auto title = content->addChild<UIText>("Save as", TextStyle{
-		.font = FontId::Bahnschrift,
-		.fontSize = 32.f,
-		.color = Color::LightGrey,
-		.alignHorizontal = TextAlignHorizontal::Centre,
-		.alignVertical = TextAlignVertical::Middle
-	});
-	title->setLayout({ .heightMode = SizingMode::Wrap });
+	auto title = content->addChild<UIText>(
+			"Save as", TextStyle{
+							   .font = FontId::Bahnschrift,
+							   .fontSize = 32.f,
+							   .color = Color::LightGrey,
+							   .alignHorizontal = TextAlignHorizontal::Centre,
+							   .alignVertical = TextAlignVertical::Middle});
+	title->setLayout({.heightMode = SizingMode::Wrap});
 
 	auto textBox = content->addChild<UITextBox>(TextInputBuffer::File, Theme::PrimaryTextBox);
-	textBox->setLayout({
-		.widthMode  = SizingMode::Stretch,
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(10.f)
-	});
+	textBox->setLayout({.widthMode = SizingMode::Stretch, .heightMode = SizingMode::Wrap, .padding = glm::vec2(10.f)});
 	textBox->setInitialText(scene.level->name);
 
 	auto closeDialogue = [this, dialogue] { uiManager.removeNode(dialogue); };
@@ -1109,33 +1078,25 @@ void EditorScreen::saveAs() {
 
 	auto buttonsRow = content->addChild<UIHorizontalList>(0.f, 0.f);
 	buttonsRow->setLayout({
-		.widthMode  = SizingMode::Stretch,
-		.heightMode = SizingMode::Wrap,
+			.widthMode = SizingMode::Stretch,
+			.heightMode = SizingMode::Wrap,
 	});
 
 	auto cancel = buttonsRow->addChild<UIButton>("Cancel", Theme::SecondaryOutline);
-	cancel->setLayout({
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(10.f)
-	});
+	cancel->setLayout({.widthMode = SizingMode::Wrap, .heightMode = SizingMode::Wrap, .padding = glm::vec2(10.f)});
 	cancel->setTextLayout({
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
+			.widthMode = SizingMode::Wrap,
+			.heightMode = SizingMode::Wrap,
 	});
 	cancel->setOnTrigger(closeDialogue);
 
 	buttonsRow->addChild<UIContainer>(); // Spacer
 
 	auto saveButton = buttonsRow->addChild<UIButton>("Save", Theme::PrimaryButton);
-	saveButton->setLayout({
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-		.padding = glm::vec2(10.f)
-	});
+	saveButton->setLayout({.widthMode = SizingMode::Wrap, .heightMode = SizingMode::Wrap, .padding = glm::vec2(10.f)});
 	saveButton->setTextLayout({
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
+			.widthMode = SizingMode::Wrap,
+			.heightMode = SizingMode::Wrap,
 	});
 	saveButton->setOnTrigger(save);
 
@@ -1152,57 +1113,49 @@ void EditorScreen::requestOpenLevel() {
 
 		dialogue->setOnReturn(closeDialogue);
 		dialogue->setOnConfirm(closeDialogue);
-		dialogue->setLayout({
-			.widthMode  = SizingMode::Absolute, .width = 400.f,
-			.heightMode = SizingMode::Wrap,
-			.padding = {15.f, 20.f}
-		});
+		dialogue->setLayout(
+				{.widthMode = SizingMode::Absolute,
+				 .width = 400.f,
+				 .heightMode = SizingMode::Wrap,
+				 .padding = {15.f, 20.f}});
 
 		auto content = dialogue->addChild<UIVerticalList>(20.f, 0.f);
 		content->setLayout({
-			.anchor = Anchor::Centre,
-			.widthMode  = SizingMode::Stretch,
-			.heightMode = SizingMode::Wrap,
+				.anchor = Anchor::Centre,
+				.widthMode = SizingMode::Stretch,
+				.heightMode = SizingMode::Wrap,
 		});
 
-		auto title = content->addChild<UIText>("There are unsaved changes", TextStyle{
-			.font = FontId::Bahnschrift,
-			.fontSize = 32.f,
-			.color = Color::LightGrey,
-			.alignHorizontal = TextAlignHorizontal::Centre,
-			.alignVertical = TextAlignVertical::Middle
-		});
-		title->setLayout({ .heightMode = SizingMode::Wrap });
+		auto title = content->addChild<UIText>(
+				"There are unsaved changes", TextStyle{
+													 .font = FontId::Bahnschrift,
+													 .fontSize = 32.f,
+													 .color = Color::LightGrey,
+													 .alignHorizontal = TextAlignHorizontal::Centre,
+													 .alignVertical = TextAlignVertical::Middle});
+		title->setLayout({.heightMode = SizingMode::Wrap});
 
 		auto buttonsRow = content->addChild<UIHorizontalList>(0.f, 0.f);
 		buttonsRow->setLayout({
-			.widthMode  = SizingMode::Stretch,
-			.heightMode = SizingMode::Wrap,
+				.widthMode = SizingMode::Stretch,
+				.heightMode = SizingMode::Wrap,
 		});
 
 		auto exit = buttonsRow->addChild<UIButton>("Exit anyway", Theme::SecondaryOutline);
-		exit->setLayout({
-			.widthMode  = SizingMode::Wrap,
-			.heightMode = SizingMode::Wrap,
-			.padding = glm::vec2(10.f)
-		});
+		exit->setLayout({.widthMode = SizingMode::Wrap, .heightMode = SizingMode::Wrap, .padding = glm::vec2(10.f)});
 		exit->setTextLayout({
-			.widthMode  = SizingMode::Wrap,
-			.heightMode = SizingMode::Wrap,
+				.widthMode = SizingMode::Wrap,
+				.heightMode = SizingMode::Wrap,
 		});
 		exit->setOnTrigger(openLevelCallback);
 
 		buttonsRow->addChild<UIContainer>(); // Spacer
 
 		auto cancel = buttonsRow->addChild<UIButton>("Cancel", Theme::PrimaryButton);
-		cancel->setLayout({
-			.widthMode  = SizingMode::Wrap,
-			.heightMode = SizingMode::Wrap,
-			.padding = glm::vec2(10.f)
-		});
+		cancel->setLayout({.widthMode = SizingMode::Wrap, .heightMode = SizingMode::Wrap, .padding = glm::vec2(10.f)});
 		cancel->setTextLayout({
-			.widthMode  = SizingMode::Wrap,
-			.heightMode = SizingMode::Wrap,
+				.widthMode = SizingMode::Wrap,
+				.heightMode = SizingMode::Wrap,
 		});
 		cancel->setOnTrigger(closeDialogue);
 
@@ -1212,7 +1165,8 @@ void EditorScreen::requestOpenLevel() {
 
 
 void EditorScreen::selectMode(ToolMode* mode) {
-	if (mode == currentMode) return;
+	if (mode == currentMode)
+		return;
 	currentMode = mode;
 	updateDynamicUI();
 }
@@ -1237,48 +1191,48 @@ void EditorScreen::updateBindingHints() {
 
 	hints.append_range(currentMode->getBindingHints());
 
-	for (const auto& hint : hints) {
+	for (const auto& hint: hints) {
 		auto hintUI = bindingHints->addChild<UIHorizontalList>(2.f, 0.f);
 		hintUI->setLayout({
-			.anchor = Anchor::Centre,
-			.widthMode  = SizingMode::Wrap,
-			.heightMode = SizingMode::Wrap,
+				.anchor = Anchor::Centre,
+				.widthMode = SizingMode::Wrap,
+				.heightMode = SizingMode::Wrap,
 		});
 
 		TextStyle textStyle = {
-			.fontSize = 14.f,
-			.color = Color::LightGrey,
-			.alignHorizontal = TextAlignHorizontal::Centre,
-			.alignVertical = TextAlignVertical::Middle,
+				.fontSize = 14.f,
+				.color = Color::LightGrey,
+				.alignHorizontal = TextAlignHorizontal::Centre,
+				.alignVertical = TextAlignVertical::Middle,
 		};
 
 		auto addKeySymbol = [&hintUI, textStyle](std::string_view name) {
-			auto box = hintUI->addChild<UIPanel>(
-				PanelStyle{
+			auto box = hintUI->addChild<UIPanel>(PanelStyle{
 					.fillColor = Color::Transparent,
 					.strokeColor = Color::LightGrey,
 					.cornerRadius = 3.f,
 					.strokeWidth = 1.f,
-				});
+			});
 			float paddingY = textStyle.fontSize / 8.f;
 			if (name.length() == 1)
 				box->setLayout({
-					.anchor = Anchor::Centre,
-					.widthMode  = SizingMode::Absolute, .width  = textStyle.fontSize + paddingY * 2.f,
-					.heightMode = SizingMode::Absolute, .height = textStyle.fontSize + paddingY * 2.f,
+						.anchor = Anchor::Centre,
+						.widthMode = SizingMode::Absolute,
+						.width = textStyle.fontSize + paddingY * 2.f,
+						.heightMode = SizingMode::Absolute,
+						.height = textStyle.fontSize + paddingY * 2.f,
 				});
 			else
-				box->setLayout({
-					.anchor = Anchor::Centre,
-					.widthMode  = SizingMode::Wrap,
-					.heightMode = SizingMode::Wrap,
-					.padding = {paddingY * 1.75f, paddingY}
-				});
+				box->setLayout(
+						{.anchor = Anchor::Centre,
+						 .widthMode = SizingMode::Wrap,
+						 .heightMode = SizingMode::Wrap,
+						 .padding = {paddingY * 1.75f, paddingY}});
 			auto text = box->addChild<UIText>(std::string(name), textStyle);
 			text->setLayout({
-				.anchor = Anchor::Centre,
-				.widthMode  = SizingMode::Wrap,
-				.heightMode = SizingMode::Wrap,
+					.anchor = Anchor::Centre,
+					.widthMode = SizingMode::Wrap,
+					.heightMode = SizingMode::Wrap,
 			});
 			return box;
 		};
@@ -1293,12 +1247,11 @@ void EditorScreen::updateBindingHints() {
 			addKeySymbol(KeyRegistry::toString(hint.keyChord.code));
 
 		auto effectNode = hintUI->addChild(std::make_unique<UIText>(hint.label, textStyle));
-		effectNode->setLayout({
-			.anchor = Anchor::Centre,
-			.widthMode  = SizingMode::Wrap,
-			.heightMode = SizingMode::Wrap,
-			.margin = {3.f, 0.f}
-		});
+		effectNode->setLayout(
+				{.anchor = Anchor::Centre,
+				 .widthMode = SizingMode::Wrap,
+				 .heightMode = SizingMode::Wrap,
+				 .margin = {3.f, 0.f}});
 	}
 }
 

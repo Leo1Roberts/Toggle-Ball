@@ -11,13 +11,15 @@ class UIText;
 
 class TransformOperation : public Operation {
 public:
-	TransformOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition)
-		: Operation(ctx, trigger, initialPlanarPosition) {}
+	TransformOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition) :
+		Operation(ctx, trigger, initialPlanarPosition) {}
 	TransformOperation(const TransformOperation& other) // Reset typing
 		: Operation(other) {}
 
-	[[nodiscard]] static std::unique_ptr<TransformOperation> make(ActionCode actionCode, const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition);
-	[[nodiscard]] static std::unique_ptr<TransformOperation> makeFromExisting(ActionCode actionCode, const TransformOperation* existingOperation);
+	[[nodiscard]] static std::unique_ptr<TransformOperation>
+	make(ActionCode actionCode, const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition);
+	[[nodiscard]] static std::unique_ptr<TransformOperation>
+	makeFromExisting(ActionCode actionCode, const TransformOperation* existingOperation);
 
 	[[nodiscard]] std::vector<BindingHint> getBindingHints() const override;
 	void createUI(UINode& container) override;
@@ -40,9 +42,7 @@ protected:
 private:
 	virtual void updateTransformation(glm::vec2 newPointerPlanarPosition) = 0;
 
-	void applyModifiers(byte mods) final {
-		precisionMultiplier = mods & MOD_SHIFT ? 0.1f : 1.f;
-	}
+	void applyModifiers(byte mods) final { precisionMultiplier = mods & MOD_SHIFT ? 0.1f : 1.f; }
 
 	[[nodiscard]] bool canStart() const final { return ctx.scene.anythingIsSelected(); }
 };

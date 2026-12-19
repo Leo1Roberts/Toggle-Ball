@@ -3,8 +3,8 @@
 #include "Settings.h"
 #include "ui/UIText.h"
 
-UIButton::UIButton(const std::string& labelText, const ButtonStyle& bStyle)
-	: UIPanel(bStyle.normalPanel), buttonStyle(bStyle) {
+UIButton::UIButton(const std::string& labelText, const ButtonStyle& bStyle) :
+	UIPanel(bStyle.normalPanel), buttonStyle(bStyle) {
 	if (!labelText.empty())
 		labelNode = addChild<UIText>(labelText, buttonStyle.normalText);
 	UIButton::updateStyle();
@@ -77,20 +77,36 @@ void UIButton::updateStyle() {
 		else
 			state = ButtonState::Normal;
 	}
-	
+
 	switch (state) {
-	case ButtonState::Normal:   panelStyle = buttonStyle.normalPanel;   break;
-	case ButtonState::Hovered:  panelStyle = buttonStyle.hoveredPanel;  break;
-	case ButtonState::Pressed:  panelStyle = buttonStyle.pressedPanel;  break;
-	case ButtonState::Disabled: panelStyle = buttonStyle.disabledPanel; break;
+	case ButtonState::Normal:
+		panelStyle = buttonStyle.normalPanel;
+		break;
+	case ButtonState::Hovered:
+		panelStyle = buttonStyle.hoveredPanel;
+		break;
+	case ButtonState::Pressed:
+		panelStyle = buttonStyle.pressedPanel;
+		break;
+	case ButtonState::Disabled:
+		panelStyle = buttonStyle.disabledPanel;
+		break;
 	}
 
 	if (labelNode) {
 		switch (state) {
-		case ButtonState::Normal:   labelNode->textStyle = buttonStyle.normalText;   break;
-		case ButtonState::Hovered:  labelNode->textStyle = buttonStyle.hoveredText;  break;
-		case ButtonState::Pressed:  labelNode->textStyle = buttonStyle.pressedText;  break;
-		case ButtonState::Disabled: labelNode->textStyle = buttonStyle.disabledText; break;
+		case ButtonState::Normal:
+			labelNode->textStyle = buttonStyle.normalText;
+			break;
+		case ButtonState::Hovered:
+			labelNode->textStyle = buttonStyle.hoveredText;
+			break;
+		case ButtonState::Pressed:
+			labelNode->textStyle = buttonStyle.pressedText;
+			break;
+		case ButtonState::Disabled:
+			labelNode->textStyle = buttonStyle.disabledText;
+			break;
 		}
 	}
 }

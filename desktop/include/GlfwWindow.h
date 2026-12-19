@@ -10,12 +10,10 @@
 
 class GlfwWindow : public AbstractWindow {
 public:
-	explicit GlfwWindow(GLFWwindow* handle) : windowHandle(handle) {
-		updateWindowConfiguration();
-	}
+	explicit GlfwWindow(GLFWwindow* handle) : windowHandle(handle) { updateWindowConfiguration(); }
 
 	~GlfwWindow() override {
-		for (auto c : cursors)
+		for (auto c: cursors)
 			glfwDestroyCursor(c);
 	}
 
@@ -26,7 +24,7 @@ public:
 	void updateWindowSize() override { glfwGetFramebufferSize(windowHandle, &config.width, &config.height); }
 	void updateWindowDPIScale() override {
 		glfwGetWindowContentScale(windowHandle, &config.dpiScale, nullptr);
-		for (auto& c : cursors) {
+		for (auto& c: cursors) {
 			glfwDestroyCursor(c);
 			c = nullptr;
 		}

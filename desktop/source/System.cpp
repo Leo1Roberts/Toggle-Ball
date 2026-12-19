@@ -2,16 +2,12 @@
 
 #include <GLFW/glfw3.h>
 #if defined(PLATFORM_WINDOWS)
-  #include <windows.h>
+#include <windows.h>
 #endif
 
 namespace System {
-	void setClipboardText(const std::string& text) {
-		glfwSetClipboardString(nullptr, text.c_str());
-	}
-	std::string getClipboardText() {
-		return glfwGetClipboardString(nullptr);
-	}
+	void setClipboardText(const std::string& text) { glfwSetClipboardString(nullptr, text.c_str()); }
+	std::string getClipboardText() { return glfwGetClipboardString(nullptr); }
 
 
 	std::optional<int> getCursorSize() {
@@ -24,4 +20,4 @@ namespace System {
 #endif
 		return std::nullopt;
 	}
-}
+} // namespace System

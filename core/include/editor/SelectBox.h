@@ -7,19 +7,22 @@
 struct SelectBox {
 	SelectBox() = default;
 
-	explicit SelectBox(glm::vec2 point)
-		: left(point.x), right(point.x), bottom(point.y), top(point.y) {}
+	explicit SelectBox(glm::vec2 point) : left(point.x), right(point.x), bottom(point.y), top(point.y) {}
 
 	SelectBox(float x1, float x2, float y1, float y2) {
 		if (x1 < x2) {
-			left = x1; right = x2;
+			left = x1;
+			right = x2;
 		} else {
-			left = x2; right = x1;
+			left = x2;
+			right = x1;
 		}
 		if (y1 < y2) {
-			bottom = y1; top = y2;
+			bottom = y1;
+			top = y2;
 		} else {
-			bottom = y2; top = y1;
+			bottom = y2;
+			top = y1;
 		}
 	}
 

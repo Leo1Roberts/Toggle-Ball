@@ -6,14 +6,21 @@
 #include "editor/EditorScene.h"
 
 
-struct CapInfo { int obstacleIndex; bool leftCap; };
+struct CapInfo {
+	int obstacleIndex;
+	bool leftCap;
+};
 
 
 class ManipulateCapOperation : public Operation {
 	friend class DrawOperation;
 	friend class ManipulateCapsOperation;
+
 public:
-	ManipulateCapOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, int obstacleIndex, bool leftCap, std::optional<float> fixedTangentAngle, const std::vector<EntityReference>& snappingExcludedEntities, bool owned = false);
+	ManipulateCapOperation(
+			const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, int obstacleIndex,
+			bool leftCap, std::optional<float> fixedTangentAngle,
+			const std::vector<EntityReference>& snappingExcludedEntities, bool owned = false);
 
 	void cancel() const final { ctx.scene.cancelLevelChange(); }
 	void commit() const final { ctx.scene.commitLevelChange(); }
@@ -28,7 +35,10 @@ protected:
 
 private:
 	struct Restriction {
-		struct Line { glm::vec2 point; float angle; };
+		struct Line {
+			glm::vec2 point;
+			float angle;
+		};
 
 		bool impossible = false;
 		std::optional<Line> line = std::nullopt;
@@ -66,13 +76,21 @@ private:
 
 class ManipulateLeftCapOperation : public ManipulateCapOperation {
 public:
-	ManipulateLeftCapOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, int obstacleIndex, std::optional<float> fixedTangentAngle, const std::vector<EntityReference>& snappingExcludedEntities)
-		: ManipulateCapOperation(ctx, trigger, initialPlanarPosition, obstacleIndex, true, fixedTangentAngle, snappingExcludedEntities) {}
+	ManipulateLeftCapOperation(
+			const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, int obstacleIndex,
+			std::optional<float> fixedTangentAngle, const std::vector<EntityReference>& snappingExcludedEntities) :
+		ManipulateCapOperation(
+				ctx, trigger, initialPlanarPosition, obstacleIndex, true, fixedTangentAngle, snappingExcludedEntities) {
+	}
 };
 class ManipulateRightCapOperation : public ManipulateCapOperation {
 public:
-	ManipulateRightCapOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, int obstacleIndex, std::optional<float> fixedTangentAngle, const std::vector<EntityReference>& snappingExcludedEntities)
-		: ManipulateCapOperation(ctx, trigger, initialPlanarPosition, obstacleIndex, false, fixedTangentAngle, snappingExcludedEntities) {}
+	ManipulateRightCapOperation(
+			const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, int obstacleIndex,
+			std::optional<float> fixedTangentAngle, const std::vector<EntityReference>& snappingExcludedEntities) :
+		ManipulateCapOperation(
+				ctx, trigger, initialPlanarPosition, obstacleIndex, false, fixedTangentAngle,
+				snappingExcludedEntities) {}
 };
 
 

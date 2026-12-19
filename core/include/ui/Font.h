@@ -7,7 +7,10 @@
 
 
 struct CharBounds {
-	float left; float top; float right; float bottom;
+	float left;
+	float top;
+	float right;
+	float bottom;
 };
 
 class Texture;
@@ -41,14 +44,14 @@ namespace Fonts {
 		extern std::unique_ptr<Typeface> CourierNew;
 
 		void load();
-	}
+	} // namespace Typefaces
 
 	extern std::unique_ptr<Font> Bahnschrift;
 	extern std::unique_ptr<Font> CourierNew;
 
 	void load();
 	const Font* get(FontId id);
-}
+} // namespace Fonts
 
 
 #endif // FONT_H

@@ -47,19 +47,27 @@ public:
 	enum class Property : int {
 		MinorRadius,
 
-		LeftLength, RightLength,
+		LeftLength,
+		RightLength,
 
-		ArcAngle, ArcRadius,
+		ArcAngle,
+		ArcRadius,
 	};
 
 	static std::string getPropertyName(Property property) {
 		switch (property) {
-		case Property::MinorRadius: return "Minor radius";
-		case Property::LeftLength:  return "Left length";
-		case Property::RightLength: return "Right length";
-		case Property::ArcAngle:    return "Arc angle";
-		case Property::ArcRadius:   return "Arc radius";
-		default: return "Unknown";
+		case Property::MinorRadius:
+			return "Minor radius";
+		case Property::LeftLength:
+			return "Left length";
+		case Property::RightLength:
+			return "Right length";
+		case Property::ArcAngle:
+			return "Arc angle";
+		case Property::ArcRadius:
+			return "Arc radius";
+		default:
+			return "Unknown";
 		}
 	}
 
@@ -80,11 +88,14 @@ public:
 
 	[[nodiscard]] virtual bool pointIsBetweenCaps(float leftPlaneDistance, float rightPlaneDistance) const = 0;
 	// Only sets all members if .collision == true. TODO: use std::optional instead
-	[[nodiscard]] virtual BallCollisionInfo getMidsectionCollision(const ObstacleKinematicState& kinematicState, const GameBall& ball) = 0;
+	[[nodiscard]] virtual BallCollisionInfo
+	getMidsectionCollision(const ObstacleKinematicState& kinematicState, const GameBall& ball) = 0;
 	[[nodiscard]] ProximityInfo getRimProximity(const ObstacleKinematicState& kinematicState, glm::vec2 point) const;
 	[[nodiscard]] ProximityInfo getSpineProximity(const ObstacleKinematicState& kinematicState, glm::vec2 point) const;
-	[[nodiscard]] virtual std::vector<glm::vec2> getPointsOnLine(const ObstacleKinematicState& kinematicState, glm::vec2 pointOnLine, float lineAngle) const = 0;
-	[[nodiscard]] virtual std::vector<glm::vec2> getPointsOnCircle(const ObstacleKinematicState& kinematicState, glm::vec2 circleCentre, float circleRadius) const = 0;
+	[[nodiscard]] virtual std::vector<glm::vec2>
+	getPointsOnLine(const ObstacleKinematicState& kinematicState, glm::vec2 pointOnLine, float lineAngle) const = 0;
+	[[nodiscard]] virtual std::vector<glm::vec2> getPointsOnCircle(
+			const ObstacleKinematicState& kinematicState, glm::vec2 circleCentre, float circleRadius) const = 0;
 
 	[[nodiscard]] float getBoundingRadius() const { return getMajorRadius() + minorRadius; }
 	[[nodiscard]] glm::vec2 getLeftCap() const { return leftCap; }
@@ -99,8 +110,7 @@ public:
 protected:
 	glm::vec2 leftCap{}, rightCap{};
 
-	explicit AbstractShapeSpec(float minorRadius) :
-	    minorRadius(minorRadius) {}
+	explicit AbstractShapeSpec(float minorRadius) : minorRadius(minorRadius) {}
 
 	AbstractShapeSpec(const AbstractShapeSpec&) = default;
 	AbstractShapeSpec& operator=(const AbstractShapeSpec&) = default;
@@ -120,20 +130,21 @@ private:
 	virtual void setSpecificProperty(float value, Property property) = 0;
 
 	virtual void buildObstacleMesh(std::vector<ObjectVertex>& vs, std::vector<Index>& is, col color) const = 0;
-	virtual void buildOutlineMesh(std::vector<ObjectVertex>& vs, std::vector<Index>& is, float uiToWorldScale) const = 0;
+	virtual void
+	buildOutlineMesh(std::vector<ObjectVertex>& vs, std::vector<Index>& is, float uiToWorldScale) const = 0;
 
 	[[nodiscard]] virtual bool midsectionIsInSelectBox(const ObstacleKinematicState& s, SelectBox box) const = 0;
 
 	[[nodiscard]] glm::vec2 getClosestSpineVector(const ObstacleKinematicState& kinematicState, glm::vec2 point) const;
-	[[nodiscard]] virtual glm::vec2 getMidsectionSpineVector(glm::vec2 position, glm::mat2 rotation, glm::vec2 point) const = 0;
+	[[nodiscard]] virtual glm::vec2
+	getMidsectionSpineVector(glm::vec2 position, glm::mat2 rotation, glm::vec2 point) const = 0;
 
 	[[nodiscard]] virtual float getMajorRadius() const = 0;
 };
 
 class SegmentSpec : public AbstractShapeSpec {
 public:
-	SegmentSpec(float minorRadius, float leftLength, float rightLength) :
-	    AbstractShapeSpec(minorRadius) {
+	SegmentSpec(float minorRadius, float leftLength, float rightLength) : AbstractShapeSpec(minorRadius) {
 		setLeftLength(leftLength);
 		setRightLength(rightLength);
 	}
@@ -156,10 +167,13 @@ public:
 	[[nodiscard]] bool pointIsBetweenCaps(float leftPlaneDistance, float rightPlaneDistance) const override {
 		return leftPlaneDistance <= 0 && rightPlaneDistance <= 0;
 	}
-	[[nodiscard]] BallCollisionInfo getMidsectionCollision(const ObstacleKinematicState& kinematicState, const GameBall& ball) override;
+	[[nodiscard]] BallCollisionInfo
+	getMidsectionCollision(const ObstacleKinematicState& kinematicState, const GameBall& ball) override;
 
-	[[nodiscard]] std::vector<glm::vec2> getPointsOnLine(const ObstacleKinematicState& kinematicState, glm::vec2 pointOnLine, float lineAngle) const override;
-	[[nodiscard]] std::vector<glm::vec2> getPointsOnCircle(const ObstacleKinematicState& kinematicState, glm::vec2 circleCentre, float circleRadius) const override;
+	[[nodiscard]] std::vector<glm::vec2> getPointsOnLine(
+			const ObstacleKinematicState& kinematicState, glm::vec2 pointOnLine, float lineAngle) const override;
+	[[nodiscard]] std::vector<glm::vec2> getPointsOnCircle(
+			const ObstacleKinematicState& kinematicState, glm::vec2 circleCentre, float circleRadius) const override;
 
 	void setLeftLength(float len);
 	void setRightLength(float len);
@@ -171,7 +185,7 @@ public:
 	[[nodiscard]] float getLength() const { return leftLength + rightLength; }
 
 private:
-	float leftLength{};  // SSOT
+	float leftLength{}; // SSOT
 	float rightLength{}; // SSOT
 
 	[[nodiscard]] std::string serializeData() const override;
@@ -185,19 +199,26 @@ private:
 	}
 
 	[[nodiscard]] constexpr std::vector<Property> getSpecificProperties() const override {
-		return { Property::LeftLength, Property::RightLength };
+		return {Property::LeftLength, Property::RightLength};
 	}
 	[[nodiscard]] std::optional<float> getSpecificProperty(bool convertUnits, Property property) const override {
 		switch (property) {
-		case Property::LeftLength:  return leftLength;
-		case Property::RightLength: return rightLength;
-		default: return std::nullopt;
+		case Property::LeftLength:
+			return leftLength;
+		case Property::RightLength:
+			return rightLength;
+		default:
+			return std::nullopt;
 		}
 	}
 	void setSpecificProperty(float value, Property property) override {
 		switch (property) {
-		case Property::LeftLength:  setLeftLength(std::abs(value)); break;
-		case Property::RightLength: setRightLength(std::abs(value)); break;
+		case Property::LeftLength:
+			setLeftLength(std::abs(value));
+			break;
+		case Property::RightLength:
+			setRightLength(std::abs(value));
+			break;
 		default:;
 		}
 	}
@@ -206,7 +227,8 @@ private:
 	void buildOutlineMesh(std::vector<ObjectVertex>& vs, std::vector<Index>& is, float uiToWorldScale) const override;
 
 	[[nodiscard]] bool midsectionIsInSelectBox(const ObstacleKinematicState& s, SelectBox box) const override;
-	[[nodiscard]] glm::vec2 getMidsectionSpineVector(glm::vec2 position, glm::mat2 rotation, glm::vec2 point) const override;
+	[[nodiscard]] glm::vec2
+	getMidsectionSpineVector(glm::vec2 position, glm::mat2 rotation, glm::vec2 point) const override;
 	[[nodiscard]] float getMajorRadius() const override { return std::max(leftLength, rightLength); }
 
 	[[nodiscard]] PlaneDescriptor getTopPlane(const ObstacleKinematicState& kinematicState) const;
@@ -215,22 +237,16 @@ private:
 class ArcSpec : public AbstractShapeSpec {
 public:
 	ArcSpec(float minorRadius, float arcAngle, float arcRadius) :
-	    AbstractShapeSpec(minorRadius),
-	    arcAngle(arcAngle),
-	    arcRadius(arcRadius) {
+		AbstractShapeSpec(minorRadius), arcAngle(arcAngle), arcRadius(arcRadius) {
 		setCaps();
 	}
 	ArcSpec(float minorRadius, const std::string& data);
 
 	~ArcSpec() override = default;
 
-	[[nodiscard]] std::unique_ptr<AbstractShapeSpec> clone() const override {
-		return std::make_unique<ArcSpec>(*this);
-	}
+	[[nodiscard]] std::unique_ptr<AbstractShapeSpec> clone() const override { return std::make_unique<ArcSpec>(*this); }
 
-	void scale(float factor) override {
-		*this = ArcSpec(minorRadius * factor, arcAngle, arcRadius * factor);
-	}
+	void scale(float factor) override { *this = ArcSpec(minorRadius * factor, arcAngle, arcRadius * factor); }
 
 	void buildShadowMesh(std::vector<ObjectVertex>& vs, std::vector<Index>& is) const override;
 
@@ -238,12 +254,15 @@ public:
 
 	[[nodiscard]] bool pointIsBetweenCaps(float leftPlaneDistance, float rightPlaneDistance) const override {
 		return getArcAngle() <= glm::pi<float>() && (leftPlaneDistance <= 0 && rightPlaneDistance <= 0) ||
-			   getArcAngle() >  glm::pi<float>() && (leftPlaneDistance <= 0 || rightPlaneDistance <= 0);
+			   getArcAngle() > glm::pi<float>() && (leftPlaneDistance <= 0 || rightPlaneDistance <= 0);
 	}
-	[[nodiscard]] BallCollisionInfo getMidsectionCollision(const ObstacleKinematicState& kinematicState, const GameBall& ball) override;
+	[[nodiscard]] BallCollisionInfo
+	getMidsectionCollision(const ObstacleKinematicState& kinematicState, const GameBall& ball) override;
 
-	[[nodiscard]] std::vector<glm::vec2> getPointsOnLine(const ObstacleKinematicState& kinematicState, glm::vec2 pointOnLine, float lineAngle) const override;
-	[[nodiscard]] std::vector<glm::vec2> getPointsOnCircle(const ObstacleKinematicState& kinematicState, glm::vec2 circleCentre, float circleRadius) const override;
+	[[nodiscard]] std::vector<glm::vec2> getPointsOnLine(
+			const ObstacleKinematicState& kinematicState, glm::vec2 pointOnLine, float lineAngle) const override;
+	[[nodiscard]] std::vector<glm::vec2> getPointsOnCircle(
+			const ObstacleKinematicState& kinematicState, glm::vec2 circleCentre, float circleRadius) const override;
 
 	void setArcAngle(float radians);
 	void setArcRadius(float r);
@@ -255,7 +274,7 @@ public:
 	[[nodiscard]] float getArcRadius() const { return arcRadius; }
 
 private:
-	float arcAngle{};  // SSOT
+	float arcAngle{}; // SSOT
 	float arcRadius{}; // SSOT
 
 	[[nodiscard]] std::string serializeData() const override;
@@ -269,19 +288,26 @@ private:
 	}
 
 	[[nodiscard]] constexpr std::vector<Property> getSpecificProperties() const override {
-		return { Property::ArcAngle, Property::ArcRadius };
+		return {Property::ArcAngle, Property::ArcRadius};
 	}
 	[[nodiscard]] std::optional<float> getSpecificProperty(bool convertUnits, Property property) const override {
 		switch (property) {
-		case Property::ArcAngle:  return convertUnits ? std::abs(to_deg(arcAngle)) : arcAngle;
-		case Property::ArcRadius: return arcRadius;
-		default: return std::nullopt;
+		case Property::ArcAngle:
+			return convertUnits ? std::abs(to_deg(arcAngle)) : arcAngle;
+		case Property::ArcRadius:
+			return arcRadius;
+		default:
+			return std::nullopt;
 		}
 	}
 	void setSpecificProperty(float value, Property property) override {
 		switch (property) {
-		case Property::ArcAngle:  setArcAngle(std::clamp(std::abs(to_rad(value)), 0.f, glm::two_pi<float>())); break;
-		case Property::ArcRadius: setArcRadius(std::abs(value)); break;
+		case Property::ArcAngle:
+			setArcAngle(std::clamp(std::abs(to_rad(value)), 0.f, glm::two_pi<float>()));
+			break;
+		case Property::ArcRadius:
+			setArcRadius(std::abs(value));
+			break;
 		default:;
 		}
 	}
@@ -290,7 +316,8 @@ private:
 	void buildOutlineMesh(std::vector<ObjectVertex>& vs, std::vector<Index>& is, float uiToWorldScale) const override;
 
 	[[nodiscard]] bool midsectionIsInSelectBox(const ObstacleKinematicState& s, SelectBox box) const override;
-	[[nodiscard]] glm::vec2 getMidsectionSpineVector(glm::vec2 position, glm::mat2 rotation, glm::vec2 point) const override;
+	[[nodiscard]] glm::vec2
+	getMidsectionSpineVector(glm::vec2 position, glm::mat2 rotation, glm::vec2 point) const override;
 
 	void setCaps();
 

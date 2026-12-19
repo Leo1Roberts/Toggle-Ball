@@ -6,18 +6,19 @@
 
 std::vector<BindingHint> SelectOperation::getBindingHints() const {
 	return {
-		{KeyChord(KeyCode::Unknown, MOD_CTRL), "Add to selection"},
-		{KeyChord(KeyCode::Unknown, MOD_SHIFT), "Remove from selection"},
+			{KeyChord(KeyCode::Unknown, MOD_CTRL), "Add to selection"},
+			{KeyChord(KeyCode::Unknown, MOD_SHIFT), "Remove from selection"},
 	};
 }
 
 void SelectOperation::addGizmos(GizmoRenderer& gizmoRenderer) const {
-	gizmoRenderer.addBox(box, {
-		.fillColor = Color::SelectBox,
-		.strokeColor = Color::Selected,
-		.cornerRadius = 0.f,
-		.strokeWidth = Settings::Sizes.outlineWidth,
-	});
+	gizmoRenderer.addBox(
+			box, {
+						 .fillColor = Color::SelectBox,
+						 .strokeColor = Color::Selected,
+						 .cornerRadius = 0.f,
+						 .strokeWidth = Settings::Sizes.outlineWidth,
+				 });
 }
 
 
@@ -54,11 +55,12 @@ void SelectOperation::finish() {
 		if (revertSelection) {
 			ball->setSelected(originalSelection.ball || focus->type == EntityType::Ball);
 			for (int i = 0; i < obstacles.size(); i++)
-				obstacles[i].setSelected(originalSelection.obstacles[i] || (focus->type == EntityType::Obstacle && i == focus->index));
+				obstacles[i].setSelected(
+						originalSelection.obstacles[i] || (focus->type == EntityType::Obstacle && i == focus->index));
 		}
-	} else if (focus->type == EntityType::None ||
-		      (focus->type == EntityType::Ball && !ball->isSelected()) ||
-		      (focus->type == EntityType::Obstacle && !obstacles[focus->index].isSelected())) {
+	} else if (
+			focus->type == EntityType::None || (focus->type == EntityType::Ball && !ball->isSelected()) ||
+			(focus->type == EntityType::Obstacle && !obstacles[focus->index].isSelected())) {
 		*focus = {};
 		if (ball->isSelected())
 			*focus = {EntityType::Ball};
@@ -87,8 +89,10 @@ OperationResponse SelectOperation::doProcessEvent(const Event& event) {
 		if (pointer->action == PointerAction::Move || pointer->action == PointerAction::Drag) {
 			pointerPlanarPosition = ctx.camera.screenToPlanarPosition(pointer->position);
 			box = {
-				initialPlanarPosition.x, pointerPlanarPosition.x,
-				initialPlanarPosition.y, pointerPlanarPosition.y,
+					initialPlanarPosition.x,
+					pointerPlanarPosition.x,
+					initialPlanarPosition.y,
+					pointerPlanarPosition.y,
 			};
 			applyOperation();
 			return {.consumedEvent = false, .status = OperationStatus::Running};
@@ -105,7 +109,7 @@ void SelectOperation::applyOperation() {
 	switch (mode) {
 	case SelectionMode::Replace:
 		ball->setSelected(ball->isInSelectBox(box));
-		for (auto& obstacle : obstacles)
+		for (auto& obstacle: obstacles)
 			obstacle.setSelected(obstacle.isInSelectBox(box));
 		break;
 	case SelectionMode::Add:

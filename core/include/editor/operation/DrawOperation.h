@@ -7,7 +7,9 @@
 
 class DrawOperation : public Operation {
 public:
-	DrawOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, float minorRadius, std::optional<float> fixedTangentAngle = std::nullopt);
+	DrawOperation(
+			const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, float minorRadius,
+			std::optional<float> fixedTangentAngle = std::nullopt);
 
 	void cancel() const final { ctx.scene.cancelLevelChange(); }
 	void commit() const final { ctx.scene.commitLevelChange(); }

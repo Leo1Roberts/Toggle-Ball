@@ -31,9 +31,10 @@ KeyChord::operator std::optional<char>() const {
 KeyBindings::KeyBindings(const std::string& data) {
 	std::istringstream ss(data);
 	std::string line;
-	
+
 	while (std::getline(ss, line)) {
-		if (line.empty() || line[0] == '#') continue;
+		if (line.empty() || line[0] == '#')
+			continue;
 
 		size_t delimiterPosition = line.find('=');
 		if (delimiterPosition == std::string::npos)
@@ -55,7 +56,7 @@ KeyBindings::KeyBindings(const std::string& data) {
 std::string KeyBindings::serialize() const {
 	std::ostringstream ss;
 
-	for (const auto& [chord, actionCode] : bindings) {
+	for (const auto& [chord, actionCode]: bindings) {
 		std::string keyString = formatChord(chord);
 		std::string_view actionString = ActionRegistry::toString(actionCode);
 
@@ -74,10 +75,14 @@ std::optional<KeyChord> KeyBindings::parseChord(std::string_view string) {
 	while (end != std::string_view::npos) {
 		std::string_view word = string.substr(start, end - start);
 
-		if (iequals(word, KeyRegistry::toString(KeyCode::Ctrl))) chord.modifiers |= MOD_CTRL;
-		else if (iequals(word, KeyRegistry::toString(KeyCode::Shift))) chord.modifiers |= MOD_SHIFT;
-		else if (iequals(word, KeyRegistry::toString(KeyCode::Alt))) chord.modifiers |= MOD_ALT;
-		else return std::nullopt;
+		if (iequals(word, KeyRegistry::toString(KeyCode::Ctrl)))
+			chord.modifiers |= MOD_CTRL;
+		else if (iequals(word, KeyRegistry::toString(KeyCode::Shift)))
+			chord.modifiers |= MOD_SHIFT;
+		else if (iequals(word, KeyRegistry::toString(KeyCode::Alt)))
+			chord.modifiers |= MOD_ALT;
+		else
+			return std::nullopt;
 
 		start = end + 1;
 		end = string.find('+', start);

@@ -8,10 +8,9 @@ class UIText;
 
 class RotateOperation : public PivotOperation {
 public:
-	RotateOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition = {})
-		: PivotOperation(ctx, trigger, initialPlanarPosition) {}
-	explicit RotateOperation(const TransformOperation& other)
-		: PivotOperation(other) {}
+	RotateOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition = {}) :
+		PivotOperation(ctx, trigger, initialPlanarPosition) {}
+	explicit RotateOperation(const TransformOperation& other) : PivotOperation(other) {}
 
 	static std::optional<float> keyToRotationRadians(KeyCode key);
 
@@ -26,7 +25,9 @@ protected:
 private:
 	void setRotation(float radians);
 	void updateTransformation(glm::vec2 newPointerPlanarPosition) override {
-		setRotation(rotation + angleDifference(newPointerPlanarPosition, pointerPlanarPosition, pivot) * precisionMultiplier);
+		setRotation(
+				rotation +
+				angleDifference(newPointerPlanarPosition, pointerPlanarPosition, pivot) * precisionMultiplier);
 	}
 
 	float rotation = 0.f;

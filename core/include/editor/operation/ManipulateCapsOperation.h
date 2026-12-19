@@ -7,7 +7,9 @@
 
 class ManipulateCapsOperation : public Operation {
 public:
-	ManipulateCapsOperation(const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition, const std::vector<CapInfo>& allCapsInfo);
+	ManipulateCapsOperation(
+			const EditorContext& ctx, TriggerType trigger, glm::vec2 initialPlanarPosition,
+			const std::vector<CapInfo>& allCapsInfo);
 
 	void cancel() const final { ctx.scene.cancelLevelChange(); }
 	void commit() const final { ctx.scene.commitLevelChange(); }

@@ -61,11 +61,17 @@ namespace Shaders {
 	std::unique_ptr<Shader> text;
 
 	void load() {
-		cursor = std::make_unique<Shader>(AssetManager::loadTextFile("shaders/cursor.vert"), AssetManager::loadTextFile("shaders/cursor.frag"));
-		object = std::make_unique<Shader>(AssetManager::loadTextFile("shaders/object.vert"), AssetManager::loadTextFile("shaders/object.frag"));
-		outline = std::make_unique<Shader>(AssetManager::loadTextFile("shaders/outline.vert"), AssetManager::loadTextFile("shaders/outline.frag"));
-		panel = std::make_unique<Shader>(AssetManager::loadTextFile("shaders/panel.vert"), AssetManager::loadTextFile("shaders/panel.frag"));
-		quad = std::make_unique<Shader>(AssetManager::loadTextFile("shaders/quad.vert"), AssetManager::loadTextFile("shaders/quad.frag"));
-		text = std::make_unique<Shader>(AssetManager::loadTextFile("shaders/text.vert"), AssetManager::loadTextFile("shaders/text.frag"));
+		cursor = std::make_unique<Shader>(
+				AssetManager::loadTextFile("shaders/cursor.vert"), AssetManager::loadTextFile("shaders/cursor.frag"));
+		object = std::make_unique<Shader>(
+				AssetManager::loadTextFile("shaders/object.vert"), AssetManager::loadTextFile("shaders/object.frag"));
+		outline = std::make_unique<Shader>(
+				AssetManager::loadTextFile("shaders/outline.vert"), AssetManager::loadTextFile("shaders/outline.frag"));
+		panel = std::make_unique<Shader>(
+				AssetManager::loadTextFile("shaders/panel.vert"), AssetManager::loadTextFile("shaders/panel.frag"));
+		quad = std::make_unique<Shader>(
+				AssetManager::loadTextFile("shaders/quad.vert"), AssetManager::loadTextFile("shaders/quad.frag"));
+		text = std::make_unique<Shader>(
+				AssetManager::loadTextFile("shaders/text.vert"), AssetManager::loadTextFile("shaders/text.frag"));
 	}
-}
+} // namespace Shaders

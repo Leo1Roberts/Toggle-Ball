@@ -53,8 +53,7 @@ struct Font;
 
 class UIText : public UINode {
 public:
-	explicit UIText(std::string text, const TextStyle& style = {})
-		: textStyle(style), text(std::move(text)) {
+	explicit UIText(std::string text, const TextStyle& style = {}) : textStyle(style), text(std::move(text)) {
 		setHitTestable(false);
 		setHitTestableChildren(false);
 		updateGlyphLayout();
@@ -78,7 +77,8 @@ public:
 	TextStyle textStyle;
 
 	void setText(const std::string& newText) {
-		if (text == newText) return;
+		if (text == newText)
+			return;
 		text = newText;
 		invalidateLayout();
 	}

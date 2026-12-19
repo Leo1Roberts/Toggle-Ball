@@ -13,10 +13,10 @@ struct PanelStyle {
 
 	[[nodiscard]] static PanelStyle mix(const PanelStyle& x, const PanelStyle& y, float a) {
 		return {
-			glm::mix((glm::vec4)x.fillColor,    (glm::vec4)y.fillColor,    a),
-			glm::mix((glm::vec4)x.strokeColor,  (glm::vec4)y.strokeColor,  a),
-			glm::mix(           x.cornerRadius,            y.cornerRadius, a),
-			glm::mix(           x.strokeWidth,             y.strokeWidth,  a),
+				glm::mix((glm::vec4)x.fillColor, (glm::vec4)y.fillColor, a),
+				glm::mix((glm::vec4)x.strokeColor, (glm::vec4)y.strokeColor, a),
+				glm::mix(x.cornerRadius, y.cornerRadius, a),
+				glm::mix(x.strokeWidth, y.strokeWidth, a),
 		};
 	}
 };

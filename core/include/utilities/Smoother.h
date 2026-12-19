@@ -27,8 +27,8 @@ public:
 	[[nodiscard]] float getDestination() const { return d; }
 
 private:
-	float x;     // current value
-	float d;     // destination value
+	float x; // current value
+	float d; // destination value
 	float destV; // destination vel
 
 	float v; // current speed
@@ -44,4 +44,4 @@ private:
 	float k; // d4x/dx4
 };
 
-#endif// SMOOTHER_H
+#endif // SMOOTHER_H

@@ -4,9 +4,12 @@
 #include "system/System.h"
 
 bool TextInputBuffer::Float(char c, int cursor, const std::string& buffer) {
-	if (std::isdigit(c) && buffer.find('-', cursor) == std::string::npos) return true;
-	if (c == '-' && cursor == 0 && buffer.find('-') == std::string::npos) return true;
-	if (c == '.' && buffer.find('.') == std::string::npos && buffer.find('-', cursor) == std::string::npos) return true;
+	if (std::isdigit(c) && buffer.find('-', cursor) == std::string::npos)
+		return true;
+	if (c == '-' && cursor == 0 && buffer.find('-') == std::string::npos)
+		return true;
+	if (c == '.' && buffer.find('.') == std::string::npos && buffer.find('-', cursor) == std::string::npos)
+		return true;
 	return false;
 }
 
@@ -44,7 +47,8 @@ TextInputEventEffect TextInputBuffer::processEvent(const Event& event) {
 						if (!isEmpty())
 							System::setClipboardText(buffer);
 					} else
-						System::setClipboardText(buffer.substr(selectionStartIndex, selectionEndIndex - selectionStartIndex));
+						System::setClipboardText(
+								buffer.substr(selectionStartIndex, selectionEndIndex - selectionStartIndex));
 				}
 				return TextInputEventEffect::None;
 			case ActionCode::Paste:
@@ -54,7 +58,7 @@ TextInputEventEffect TextInputBuffer::processEvent(const Event& event) {
 						eraseSelection();
 						changed = true;
 					}
-					for (char c : System::getClipboardText())
+					for (char c: System::getClipboardText())
 						if (charIsValid(c, cursorIndex, buffer)) {
 							buffer.insert(buffer.begin() + cursorIndex, c);
 							changed |= true;
@@ -67,7 +71,7 @@ TextInputEventEffect TextInputBuffer::processEvent(const Event& event) {
 			default:;
 			}
 		}
-		
+
 		if (key->chord.code == KeyCode::Backspace) {
 			if (key->action == KeyAction::Down || key->action == KeyAction::Repeat) {
 				if (selectionStartIndex != selectionEndIndex) {
@@ -75,7 +79,8 @@ TextInputEventEffect TextInputBuffer::processEvent(const Event& event) {
 					return TextInputEventEffect::Buffer;
 				}
 				if (cursorIndex > 0) {
-					moveCursorTo(key->chord.modifiers & MOD_CTRL ? getWordJumpCursorIndex(true) : cursorIndex - 1, true);
+					moveCursorTo(
+							key->chord.modifiers & MOD_CTRL ? getWordJumpCursorIndex(true) : cursorIndex - 1, true);
 					eraseSelection();
 					return TextInputEventEffect::Buffer;
 				}
@@ -112,7 +117,9 @@ TextInputEventEffect TextInputBuffer::processEvent(const Event& event) {
 						return TextInputEventEffect::Buffer;
 					}
 					if (cursorIndex < buffer.size()) {
-						moveCursorTo(key->chord.modifiers & MOD_CTRL ? getWordJumpCursorIndex(false) : cursorIndex + 1, true);
+						moveCursorTo(
+								key->chord.modifiers & MOD_CTRL ? getWordJumpCursorIndex(false) : cursorIndex + 1,
+								true);
 						eraseSelection();
 						return TextInputEventEffect::Buffer;
 					}
@@ -120,29 +127,34 @@ TextInputEventEffect TextInputBuffer::processEvent(const Event& event) {
 						return TextInputEventEffect::None;
 
 					return TextInputEventEffect::Cursor;
-				} break;
+				}
+				break;
 			case KeyCode::Left:
 				if (key->action == KeyAction::Down || key->action == KeyAction::Repeat) {
 					if (selectionStartIndex != selectionEndIndex && !(key->chord.modifiers & MOD_SHIFT))
 						moveCursorTo(selectionStartIndex, key->chord.modifiers & MOD_SHIFT);
 					else if (cursorIndex > 0)
-						moveCursorTo(key->chord.modifiers & MOD_CTRL ? getWordJumpCursorIndex(true) : cursorIndex - 1,
-							key->chord.modifiers & MOD_SHIFT);
+						moveCursorTo(
+								key->chord.modifiers & MOD_CTRL ? getWordJumpCursorIndex(true) : cursorIndex - 1,
+								key->chord.modifiers & MOD_SHIFT);
 					else if (key->action == KeyAction::Repeat)
 						return TextInputEventEffect::None;
 					return TextInputEventEffect::Cursor;
-				} break;
+				}
+				break;
 			case KeyCode::Right:
 				if (key->action == KeyAction::Down || key->action == KeyAction::Repeat) {
 					if (selectionStartIndex != selectionEndIndex && !(key->chord.modifiers & MOD_SHIFT))
 						moveCursorTo(selectionEndIndex, key->chord.modifiers & MOD_SHIFT);
 					else if (cursorIndex < buffer.size())
-						moveCursorTo(key->chord.modifiers & MOD_CTRL ? getWordJumpCursorIndex(false) : cursorIndex + 1,
-							key->chord.modifiers & MOD_SHIFT);
+						moveCursorTo(
+								key->chord.modifiers & MOD_CTRL ? getWordJumpCursorIndex(false) : cursorIndex + 1,
+								key->chord.modifiers & MOD_SHIFT);
 					else if (key->action == KeyAction::Repeat)
 						return TextInputEventEffect::None;
 					return TextInputEventEffect::Cursor;
-				} break;
+				}
+				break;
 			case KeyCode::Up:
 			case KeyCode::Home:
 				if (key->action == KeyAction::Down || key->action == KeyAction::Repeat) {
@@ -150,7 +162,8 @@ TextInputEventEffect TextInputBuffer::processEvent(const Event& event) {
 						return TextInputEventEffect::None;
 					moveCursorTo(0, key->chord.modifiers & MOD_SHIFT);
 					return TextInputEventEffect::Cursor;
-				} break;
+				}
+				break;
 			case KeyCode::Down:
 			case KeyCode::End:
 				if (key->action == KeyAction::Down || key->action == KeyAction::Repeat) {
@@ -158,7 +171,8 @@ TextInputEventEffect TextInputBuffer::processEvent(const Event& event) {
 						return TextInputEventEffect::None;
 					moveCursorTo((int)buffer.length(), key->chord.modifiers & MOD_SHIFT);
 					return TextInputEventEffect::Cursor;
-				} break;
+				}
+				break;
 			default:;
 			}
 		}
@@ -201,7 +215,8 @@ int TextInputBuffer::getWordJumpCursorIndex(bool left) const {
 	int index = cursorIndex;
 
 	if (left) { // Jump one word to the left
-		if (index == 0) return 0;
+		if (index == 0)
+			return 0;
 
 		while (index > 0 && getCharClass(buffer[index - 1]) == CharClass::Whitespace)
 			index--;
@@ -212,7 +227,8 @@ int TextInputBuffer::getWordJumpCursorIndex(bool left) const {
 				index--;
 		}
 	} else { // Jump one word to the right
-		if (index == n) return n;
+		if (index == n)
+			return n;
 
 		CharClass startClass = getCharClass(buffer[index]);
 
@@ -229,7 +245,8 @@ int TextInputBuffer::getWordJumpCursorIndex(bool left) const {
 }
 
 void TextInputBuffer::selectWord(int charIndex) {
-	if (buffer.empty()) return;
+	if (buffer.empty())
+		return;
 
 	auto targetClass = getCharClass(buffer[charIndex]);
 

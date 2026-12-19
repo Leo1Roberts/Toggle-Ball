@@ -37,7 +37,9 @@ struct SelectionUndoNode {
 };
 
 struct UndoNode {
-	UndoNode(const LevelDescriptor& level, const std::shared_ptr<SelectionUndoNode>& selectionNode, const std::shared_ptr<UndoNode>& previous = nullptr) :
+	UndoNode(
+			const LevelDescriptor& level, const std::shared_ptr<SelectionUndoNode>& selectionNode,
+			const std::shared_ptr<UndoNode>& previous = nullptr) :
 		level(level), selectionNode(selectionNode), previous(previous) {}
 
 	LevelDescriptor level;

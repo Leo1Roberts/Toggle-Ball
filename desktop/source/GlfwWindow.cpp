@@ -9,9 +9,7 @@
 
 void GlfwWindow::toggleFullscreen() {
 	if (currentlyFullscreen) {
-		glfwSetWindowMonitor(windowHandle, nullptr,
-							 savedX, savedY, savedWidth, savedHeight,
-							 GLFW_DONT_CARE);
+		glfwSetWindowMonitor(windowHandle, nullptr, savedX, savedY, savedWidth, savedHeight, GLFW_DONT_CARE);
 		currentlyFullscreen = false;
 	} else {
 		glfwGetWindowPos(windowHandle, &savedX, &savedY);
@@ -20,9 +18,7 @@ void GlfwWindow::toggleFullscreen() {
 		GLFWmonitor* monitor = glfwGetPrimaryMonitor();
 		const GLFWvidmode* mode = glfwGetVideoMode(monitor);
 
-		glfwSetWindowMonitor(windowHandle, monitor,
-							 0, 0, mode->width, mode->height,
-							 mode->refreshRate);
+		glfwSetWindowMonitor(windowHandle, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
 		currentlyFullscreen = true;
 	}
 }
@@ -40,7 +36,7 @@ void GlfwWindow::setCursor(const Cursor& cursor) {
 			glfwSetInputMode(windowHandle, GLFW_CURSOR, cursor.captured ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_HIDDEN);
 			if (!cursors[(int)Cursor::Style::Invisible]) {
 				unsigned char emptyPixel[4] = {0, 0, 0, 0};
-				GLFWimage emptyImage = { .width = 1, .height = 1, .pixels = emptyPixel };
+				GLFWimage emptyImage = {.width = 1, .height = 1, .pixels = emptyPixel};
 				cursors[(int)Cursor::Style::Invisible] = glfwCreateCursor(&emptyImage, 0, 0);
 			}
 			glfwSetCursor(windowHandle, cursors[(int)Cursor::Style::Invisible]);
@@ -58,9 +54,9 @@ void GlfwWindow::setCursor(const Cursor& cursor) {
 					STBIR_RGBA);
 
 				GLFWimage image = {
-					.width  = size,
-					.height = size,
-					.pixels = scaledPixels.data(),
+						.width = size,
+						.height = size,
+						.pixels = scaledPixels.data(),
 				};
 				glfwCursor = glfwCreateCursor(&image, image.width / 2, image.height / 2);
 #else

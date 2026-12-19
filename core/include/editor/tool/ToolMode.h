@@ -34,14 +34,16 @@ public:
 
 	[[nodiscard]] bool hasActiveOperation() const { return activeOperation != nullptr; }
 	[[nodiscard]] bool shapeTypeMayHaveChanged() const {
-		return
-		dynamic_cast<DrawOperation*>(activeOperation.get()) ||
-		dynamic_cast<ManipulateMidsectionOperation*>(activeOperation.get()) ||
-		dynamic_cast<ManipulateCapOperation*>(activeOperation.get()) ||
-		dynamic_cast<ManipulateCapsOperation*>(activeOperation.get());
+		return dynamic_cast<DrawOperation*>(activeOperation.get()) ||
+			   dynamic_cast<ManipulateMidsectionOperation*>(activeOperation.get()) ||
+			   dynamic_cast<ManipulateCapOperation*>(activeOperation.get()) ||
+			   dynamic_cast<ManipulateCapsOperation*>(activeOperation.get());
 	}
 
-	void onQuickSettingsChanged() const { if (activeOperation) activeOperation->onQuickSettingsChanged(); }
+	void onQuickSettingsChanged() const {
+		if (activeOperation)
+			activeOperation->onQuickSettingsChanged();
+	}
 
 	[[nodiscard]] std::optional<Cursor> queryCursor() const override;
 

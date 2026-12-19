@@ -10,8 +10,8 @@ void GizmoRenderer::addBox(const SelectBox& box, const PanelStyle& style) {
 	glm::vec2 boundsSize = boundsOppositePosition - boundsPosition;
 
 	Rectangle bounds = {
-		.position = boundsPosition,
-		.size = boundsSize,
+			.position = boundsPosition,
+			.size = boundsSize,
 	};
 
 	auto panel = UIPanel(style);
@@ -24,8 +24,11 @@ void GizmoRenderer::addBox(const SelectBox& box, const PanelStyle& style) {
 void GizmoRenderer::addCircle(glm::vec2 centre, const PanelStyle& style) {
 	panelRenderer.addCircle(planarToUIPosition(centre), style);
 }
-void GizmoRenderer::addSplitCircle(glm::vec2 centre, float radius, float style1CentreAngle, const PanelStyle& style1, const PanelStyle& style2) {
-	panelRenderer.addSplitCircle(planarToUIPosition(centre), radius, -style1CentreAngle, style1, style2); // Negate angle to account for negated Y-axis
+void GizmoRenderer::addSplitCircle(
+		glm::vec2 centre, float radius, float style1CentreAngle, const PanelStyle& style1, const PanelStyle& style2) {
+	panelRenderer.addSplitCircle(
+			planarToUIPosition(centre), radius, -style1CentreAngle, style1,
+			style2); // Negate angle to account for negated Y-axis
 }
 
 
@@ -38,17 +41,12 @@ void GizmoRenderer::addLine(InfiniteLine line, const LineStyle& style) {
 
 	glm::vec2 screenSize = ui.getLogicalScreenSize();
 
-	glm::vec2 corners[4] = {
-		glm::vec2(0.f),
-		glm::vec2(screenSize.x, 0.f),
-		screenSize,
-		glm::vec2(0.f, screenSize.y)
-	};
+	glm::vec2 corners[4] = {glm::vec2(0.f), glm::vec2(screenSize.x, 0.f), screenSize, glm::vec2(0.f, screenSize.y)};
 
 	float minT = std::numeric_limits<float>::max();
 	float maxT = std::numeric_limits<float>::lowest();
 
-	for (auto corner : corners) {
+	for (auto corner: corners) {
 		float t = glm::dot(corner - line.point, line.direction);
 		minT = std::min(minT, t);
 		maxT = std::max(maxT, t);

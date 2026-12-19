@@ -8,11 +8,9 @@
 
 
 struct ObstacleDescriptor {
-	ObstacleDescriptor(std::unique_ptr<AbstractShapeSpec> shape, std::unique_ptr<IMotionSpec> motion, bool goal = false) :
-		shape(std::move(shape)),
-		motion(std::move(motion)),
-		goal(goal),
-		material(MAT_CONCRETE) {
+	ObstacleDescriptor(
+			std::unique_ptr<AbstractShapeSpec> shape, std::unique_ptr<IMotionSpec> motion, bool goal = false) :
+		shape(std::move(shape)), motion(std::move(motion)), goal(goal), material(MAT_CONCRETE) {
 		updateColor();
 	}
 
@@ -43,7 +41,7 @@ struct ObstacleDescriptor {
 		return motion->getDomainPosition(obstaclePosition);
 	}
 
-	[[nodiscard]] bool isGoal() const {	return goal; }
+	[[nodiscard]] bool isGoal() const { return goal; }
 
 	std::unique_ptr<AbstractShapeSpec> shape;
 	std::unique_ptr<IMotionSpec> motion;
@@ -51,9 +49,7 @@ struct ObstacleDescriptor {
 	byte material;
 
 private:
-	void updateColor() {
-		color = goal ? Color::SoftGreen : this->motion->getColor();
-	}
+	void updateColor() { color = goal ? Color::SoftGreen : this->motion->getColor(); }
 
 	bool goal = false;
 };

@@ -50,12 +50,8 @@ std::string ObstacleDescriptor::serialize() const {
 
 
 bool ObstacleDescriptor::operator==(const ObstacleDescriptor& other) const {
-	return
-	*shape == *other.shape &&
-	*motion == *other.motion &&
-	goal == other.goal &&
-	color == other.color &&
-	material == other.material;
+	return *shape == *other.shape && *motion == *other.motion && goal == other.goal && color == other.color &&
+		   material == other.material;
 }
 
 
@@ -65,8 +61,9 @@ void ObstacleDescriptor::scale(float factor) {
 }
 
 
-void ObstacleDescriptor::changeMotion(IMotionSpec::Type type, IMotionSpec::IncompletePropertyValues& values, bool toggled) {
-	for (const auto& desc : motion->getPropertyDescriptors()) {
+void ObstacleDescriptor::changeMotion(
+		IMotionSpec::Type type, IMotionSpec::IncompletePropertyValues& values, bool toggled) {
+	for (const auto& desc: motion->getPropertyDescriptors()) {
 		auto value = motion->getProperty(false, desc);
 		values[(int)desc.property][(int)desc.associatedState] = value;
 

@@ -24,8 +24,13 @@ private:
 	[[nodiscard]] std::optional<CapInfo> getPointedCapHandleInfo(glm::vec2 pointerPlanarPosition) const;
 	[[nodiscard]] std::vector<CapInfo> getAllPointedCapHandlesInfo(glm::vec2 pointerPlanarPosition) const;
 
-	struct MidsectionHandleInfo { bool pointed; glm::vec2 position; float angle; };
-	[[nodiscard]] std::optional<MidsectionHandleInfo> getMidsectionHandleInfo(const EditorObstacle& obstacle, glm::vec2 pointerPlanarPosition) const;
+	struct MidsectionHandleInfo {
+		bool pointed;
+		glm::vec2 position;
+		float angle;
+	};
+	[[nodiscard]] std::optional<MidsectionHandleInfo>
+	getMidsectionHandleInfo(const EditorObstacle& obstacle, glm::vec2 pointerPlanarPosition) const;
 
 	[[nodiscard]] std::optional<int> getPointedRimIndex(glm::vec2 pointerPlanarPosition) const;
 };

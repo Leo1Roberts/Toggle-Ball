@@ -10,6 +10,6 @@ namespace System {
 	[[nodiscard]] std::string getClipboardText();
 
 	[[nodiscard]] std::optional<int> getCursorSize();
-}
+} // namespace System
 
 #endif // SYSTEM_H
